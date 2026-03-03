@@ -1,0 +1,34 @@
+package backend.academy.linktracker.bot.api;
+
+import backend.academy.linktracker.bot.api.dto.LinkUpdate;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * REST-контроллер для получения уведомлений от Scrapper.
+ */
+@RestController
+@RequestMapping
+@Slf4j
+public class UpdatesController {
+
+    /**
+     * Обрабатывает уведомление об обновлении ссылки.
+     * @param update данные обновления
+     * @return 200 OK при успешной обработке
+     */
+    @PostMapping("/updates")
+    public ResponseEntity<Void> handleUpdate(@Valid @RequestBody LinkUpdate update) {
+        log.atInfo()
+                .addKeyValue("link_id", update.getId())
+                .addKeyValue("uri", update.getUri())
+                .addKeyValue("chat_ids_count", update.getTgChatIds().size())
+                .log("Received link update");
+
+        return ResponseEntity.ok().build(); // пока что достаточно факта уведомления
+    }
+}
