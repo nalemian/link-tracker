@@ -2,30 +2,19 @@ package backend.academy.linktracker.bot;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.findAll;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathTemplate;
-import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.awaitility.Awaitility.await;
 
-import backend.academy.linktracker.bot.properties.TelegramProperties;
-import com.pengrad.telegrambot.TelegramBot;
-import com.pengrad.telegrambot.UpdatesListener;
-import com.pengrad.telegrambot.model.Message;
-import com.pengrad.telegrambot.model.Update;
-import com.pengrad.telegrambot.model.User;
-import com.pengrad.telegrambot.request.GetUpdates;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
+import backend.academy.linktracker.bot.configuration.properties.TelegramProperties;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import org.assertj.core.api.WithAssertions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,105 +31,94 @@ import org.wiremock.spring.EnableWireMock;
 class TelegramBotIntegrationTest implements WithAssertions {
 
     @Autowired
-    TelegramBot telegramBot;
-
-    @Autowired
     TelegramProperties telegramProperties;
 
-    @AfterEach
-    void clearUpdatesListener() {
-        telegramBot.removeGetUpdatesListener();
-    }
-
-    @Test
-    void nonExistingTokenRequest() {
+    private void stubUpdate(String scenario, long updateId, long chatId, String text) {
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-                .willReturn(aResponse()
-                        .withStatus(404)
-                        .withBody("{\"ok\":false,\"error_code\":404,\"description\":\"Not Found\"}")));
-
-        var getUpdatesRequest = new GetUpdates();
-        var getUpdatesResponse = telegramBot.execute(getUpdatesRequest);
-
-        assertFalse(getUpdatesResponse.isOk());
-        assertEquals(404, getUpdatesResponse.errorCode());
-
-        verify(
-                1,
-                postRequestedFor(urlPathTemplate("/bot{token}/getUpdates"))
-                        .withPathParam("token", equalTo(telegramProperties.getToken())));
-    }
-
-    @Test
-    void updatesListenerReceivesUpdates() throws InterruptedException {
-        stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-                .inScenario("Updates Listener")
+                .inScenario(scenario)
                 .whenScenarioStateIs(STARTED)
+                .atPriority(1)
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
+                            {
+                              "ok": true,
+                              "result": [
                                 {
-                                  "ok": true,
-                                  "result": [
-                                    {
-                                      "update_id": 123456,
-                                      "message": {
-                                        "message_id": 1,
-                                        "from": {
-                                          "id": 987654321,
-                                          "is_bot": false,
-                                          "first_name": "Test",
-                                          "username": "testuser"
-                                        },
-                                        "chat": {
-                                          "id": 987654321,
-                                          "type": "private"
-                                        },
-                                        "date": 1234567890,
-                                        "text": "Hello Bot"
-                                      }
-                                    }
-                                  ]
+                                  "update_id": %d,
+                                  "message": {
+                                    "message_id": 1,
+                                    "chat": { "id": %d, "type": "private" },
+                                    "text": "%s"
+                                  }
                                 }
-                                """))
-                .willSetStateTo("Updates Received"));
+                              ]
+                            }
+                            """.formatted(updateId, chatId, text)))
+                .willSetStateTo("Processed"));
 
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-                .inScenario("Updates Listener")
-                .whenScenarioStateIs("Updates Received")
+                .atPriority(1)
+                .inScenario(scenario)
+                .whenScenarioStateIs("Processed")
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                         .withBody("""
-                                {
-                                  "ok": true,
-                                  "result": []
-                                }
-                                """)));
+                            { "ok": true, "result": [] }
+                            """)));
+    }
 
-        List<Update> receivedUpdates = new CopyOnWriteArrayList<>();
-        CountDownLatch latch = new CountDownLatch(1);
+    private void stubSendMessage() {
+        stubFor(post(urlMatching("/bot[^/]+/sendMessage"))
+                .willReturn(aResponse().withStatus(200).withBody("{\"ok\":true,\"result\":{}}")));
+    }
 
-        telegramBot.setUpdatesListener(updates -> {
-            receivedUpdates.addAll(updates);
-            latch.countDown();
-            return UpdatesListener.CONFIRMED_UPDATES_ALL;
-        });
+    private String getDecodedMessage() {
+        await().atMost(Duration.ofSeconds(5))
+                .untilAsserted(() -> assertThat(findAll(postRequestedFor(urlPathTemplate("/bot{token}/sendMessage"))
+                                .withPathParam("token", equalTo(telegramProperties.getToken()))))
+                        .hasSize(1));
 
-        boolean received = latch.await(10, TimeUnit.SECONDS);
+        var request = findAll(postRequestedFor(urlPathTemplate("/bot{token}/sendMessage"))
+                        .withPathParam("token", equalTo(telegramProperties.getToken())))
+                .getFirst();
 
-        assertTrue(received);
-        assertThat(receivedUpdates)
-                .hasSize(1)
-                .first()
-                .returns(123456, Update::updateId)
-                .extracting(Update::message)
-                .returns("Hello Bot", Message::text)
-                .extracting(Message::from)
-                .returns("testuser", User::username);
+        return java.net.URLDecoder.decode(request.getBodyAsString(), StandardCharsets.UTF_8);
+    }
 
-        verify(postRequestedFor(urlPathTemplate("/bot{token}/getUpdates"))
-                .withPathParam("token", equalTo(telegramProperties.getToken())));
+    @Test
+    void startCommandReturnsGreetings() {
+        stubUpdate("Start Command", 1, 111, "/start");
+        stubSendMessage();
+        var decoded = getDecodedMessage();
+        assertThat(decoded)
+                .contains("chat_id=111")
+                .contains("text=Добро пожаловать! Используйте /help, чтобы посмотреть доступные команды.");
+    }
+
+    @Test
+    void helpCommandReturnsActionList() {
+        stubUpdate("Help Command", 100, 222, "/help");
+        stubSendMessage();
+
+        var decoded = getDecodedMessage();
+        assertThat(decoded).contains("chat_id=222").contains("""
+            text=Доступные команды:
+            /help - список команд
+            /start - начать пользование""");
+    }
+
+    @Test
+    void unknownCommandReturnsErrorMessage() {
+        stubUpdate("Unknown Command", 200, 333, "/unknown");
+        stubSendMessage();
+
+        var decoded = getDecodedMessage();
+        assertThat(decoded)
+                .contains("chat_id=333")
+                .contains("text=Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список доступных"
+                        + " команд.");
     }
 }
