@@ -1,5 +1,7 @@
 package backend.academy.linktracker.scrapper.api;
 
+import backend.academy.linktracker.scrapper.service.ChatService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,17 +16,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/tg-chat")
 @Slf4j
+@RequiredArgsConstructor
 public class TelegramChatController {
 
+    private final ChatService chatService;
+
     @PostMapping("/{id}")
-    public ResponseEntity<Void> registerChat(@PathVariable Long id) {
+    public ResponseEntity<Void> registerChat(@PathVariable("id") Long id) {
         log.atInfo().addKeyValue("chat_id", id).log("Received request to register a new chat");
+        chatService.registerChat(id);
         return ResponseEntity.ok().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteChat(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteChat(@PathVariable("id") Long id) {
         log.atInfo().addKeyValue("chat_id", id).log("Received request to delete a chat");
+        chatService.deleteChat(id);
         return ResponseEntity.ok().build();
     }
 }

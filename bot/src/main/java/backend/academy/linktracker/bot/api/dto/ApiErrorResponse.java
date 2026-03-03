@@ -1,7 +1,11 @@
 package backend.academy.linktracker.bot.api.dto;
 
 import java.util.List;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * DTO для возврата ответа об ошибке.
