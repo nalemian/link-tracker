@@ -99,7 +99,9 @@ public class CommandManager {
                 String[] parts = text.split("\\s+");
                 String commandName = parts[0];
                 String[] args = Arrays.copyOfRange(parts, 1, parts.length);
-                if (trackDialogService.isActive(chatId) && !commandName.equals("/cancel") && !commandName.equals("/track")) {
+                if (trackDialogService.isActive(chatId)
+                        && !commandName.equals("/cancel")
+                        && !commandName.equals("/track")) {
                     trackDialogService.cancel(chatId);
                     messageSender.send(chatId, "Процесс отслеживания отменён.");
                     log.atInfo()
@@ -109,10 +111,10 @@ public class CommandManager {
                 }
                 Command command = commands.getOrDefault(commandName, unknownCommand);
                 log.atInfo()
-                    .addKeyValue("text", text)
-                    .addKeyValue("command_handler", command.name())
-                    .addKeyValue("chat_id", chatId)
-                    .log("Found command");
+                        .addKeyValue("text", text)
+                        .addKeyValue("command_handler", command.name())
+                        .addKeyValue("chat_id", chatId)
+                        .log("Found command");
 
                 command.handle(chatId, args);
                 return;

@@ -37,7 +37,6 @@ public class LinkController {
                         .id(entity.id())
                         .url(entity.link())
                         .tags(entity.tags())
-                        .filters(entity.filters())
                         .build())
                 .toList();
         return ResponseEntity.ok(ListLinksResponse.builder()
@@ -60,7 +59,6 @@ public class LinkController {
                 .id(linkEntity.id())
                 .url(linkEntity.link())
                 .tags(linkEntity.tags())
-                .filters(linkEntity.filters())
                 .build());
     }
 
@@ -78,7 +76,6 @@ public class LinkController {
                 .id(linkEntity.id())
                 .url(linkEntity.link())
                 .tags(linkEntity.tags())
-                .filters(linkEntity.filters())
                 .build());
     }
 }

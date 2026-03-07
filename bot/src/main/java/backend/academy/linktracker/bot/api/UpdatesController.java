@@ -1,7 +1,9 @@
 package backend.academy.linktracker.bot.api;
 
 import backend.academy.linktracker.bot.api.dto.LinkUpdate;
+import backend.academy.linktracker.bot.service.MessageSender;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,7 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping
 @Slf4j
+@RequiredArgsConstructor
 public class UpdatesController {
+
+    private final MessageSender messageSender;
 
     /**
      * Обрабатывает уведомление об обновлении ссылки.
@@ -25,10 +30,13 @@ public class UpdatesController {
     public ResponseEntity<Void> handleUpdate(@Valid @RequestBody LinkUpdate update) {
         log.atInfo()
                 .addKeyValue("link_id", update.getId())
-                .addKeyValue("uri", update.getUri())
+                .addKeyValue("uri", update.getUrl())
                 .addKeyValue("chat_ids_count", update.getTgChatIds().size())
                 .log("Received link update");
 
-        return ResponseEntity.ok().build(); // пока что достаточно факта уведомления
+        for (Long chatId : update.getTgChatIds()) {
+            messageSender.send(chatId, update.getDescription() + "\n" + update.getUrl());
+        }
+        return ResponseEntity.ok().build();
     }
 }

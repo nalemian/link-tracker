@@ -26,7 +26,7 @@ public class LinkService {
 
     public List<LinkEntity> showLinks(Long chatId) {
         checkChatExistence(chatId);
-        return linkRepository.findAll(chatId);
+        return linkRepository.findUserLinks(chatId);
     }
 
     public LinkEntity addLink(Long chatId, URI link, List<String> tags, List<String> filters) {
@@ -34,7 +34,7 @@ public class LinkService {
         if (linkRepository.isTracked(chatId, link)) {
             throw new LinkAlreadyTrackedException(link);
         }
-        LinkEntity linkEntity = linkRepository.save(chatId, link, tags, filters);
+        LinkEntity linkEntity = linkRepository.save(chatId, link, tags);
         log.atInfo().addKeyValue("chat_id", chatId).addKeyValue("link", link).log("Link added");
 
         return linkEntity;

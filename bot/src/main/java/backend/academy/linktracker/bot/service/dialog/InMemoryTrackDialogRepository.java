@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.service.dialog;
 
-import org.springframework.stereotype.Repository;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Repository;
 
 /**
  * In-memory реализация хранилища состояний диалога.

@@ -8,13 +8,13 @@ import backend.academy.linktracker.bot.client.exception.ChatNotFoundException;
 import backend.academy.linktracker.bot.client.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.bot.client.exception.LinkNotFoundException;
 import backend.academy.linktracker.bot.client.exception.ScrapperClientException;
+import java.net.URI;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
-import java.net.URI;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor

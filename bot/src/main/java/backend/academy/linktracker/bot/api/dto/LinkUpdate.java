@@ -21,7 +21,7 @@ public class LinkUpdate {
     private Long id;
 
     @NotNull
-    private String uri;
+    private String url;
 
     private String description;
 

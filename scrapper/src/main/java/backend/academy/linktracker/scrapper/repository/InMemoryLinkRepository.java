@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.repository;
 
 import backend.academy.linktracker.scrapper.model.LinkEntity;
 import java.net.URI;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +25,9 @@ public class InMemoryLinkRepository implements LinkRepository {
     }
 
     @Override
-    public LinkEntity save(Long chatId, URI link, List<String> tags, List<String> filters) {
+    public LinkEntity save(Long chatId, URI link, List<String> tags) {
         Long id = idSequence.getAndIncrement();
-        LinkEntity linkEntity = new LinkEntity(id, link, tags, filters);
+        LinkEntity linkEntity = new LinkEntity(id, chatId, link, tags, null);
         storage.computeIfAbsent(chatId, idKey -> new ConcurrentHashMap<>()).put(link, linkEntity);
         return linkEntity;
     }
@@ -39,12 +40,26 @@ public class InMemoryLinkRepository implements LinkRepository {
     }
 
     @Override
-    public List<LinkEntity> findAll(Long chatId) {
+    public List<LinkEntity> findUserLinks(Long chatId) {
         return new ArrayList<>(storage.getOrDefault(chatId, Map.of()).values());
     }
 
     @Override
     public void removeAll(Long chatId) {
         storage.remove(chatId);
+    }
+
+    @Override
+    public List<LinkEntity> findAllLinks() {
+        return storage.values().stream().flatMap(map -> map.values().stream()).toList();
+    }
+
+    @Override
+    public void updateLastUpdated(Long chatId, URI link, OffsetDateTime time) {
+        Map<URI, LinkEntity> links = storage.get(chatId);
+        if (links == null) return;
+        LinkEntity old = links.get(link);
+        if (old == null) return;
+        links.put(link, new LinkEntity(old.id(), old.chatId(), old.link(), old.tags(), time));
     }
 }
