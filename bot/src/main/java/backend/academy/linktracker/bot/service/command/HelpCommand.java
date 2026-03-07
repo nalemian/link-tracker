@@ -29,7 +29,7 @@ public class HelpCommand implements Command {
     }
 
     @Override
-    public void handle(Long id) {
+    public void handle(Long id, String[] args) {
         String helpText = commands.stream()
                 .filter(cmd -> !"unknown".equals(cmd.name()))
                 .map(cmd -> cmd.name() + " - " + cmd.description())

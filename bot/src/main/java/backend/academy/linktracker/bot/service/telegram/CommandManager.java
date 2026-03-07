@@ -9,6 +9,7 @@ import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,10 @@ public class CommandManager {
 
         try {
             if (text.startsWith("/")) {
-                if (trackDialogService.isActive(chatId) && !text.equals("/cancel") && !text.equals("/track")) {
+                String[] parts = text.split("\\s+");
+                String commandName = parts[0];
+                String[] args = Arrays.copyOfRange(parts, 1, parts.length);
+                if (trackDialogService.isActive(chatId) && !commandName.equals("/cancel") && !commandName.equals("/track")) {
                     trackDialogService.cancel(chatId);
                     messageSender.send(chatId, "Процесс отслеживания отменён.");
                     log.atInfo()
@@ -103,14 +107,14 @@ public class CommandManager {
                             .addKeyValue("reason", "interrupted by user command")
                             .log("Cancelled tracking dialog");
                 }
-                Command command = commands.getOrDefault(text, unknownCommand);
+                Command command = commands.getOrDefault(commandName, unknownCommand);
                 log.atInfo()
-                        .addKeyValue("text", text)
-                        .addKeyValue("command_handler", command.name())
-                        .addKeyValue("chat_id", chatId)
-                        .log("Found command");
+                    .addKeyValue("text", text)
+                    .addKeyValue("command_handler", command.name())
+                    .addKeyValue("chat_id", chatId)
+                    .log("Found command");
 
-                command.handle(chatId);
+                command.handle(chatId, args);
                 return;
             }
 
@@ -124,7 +128,7 @@ public class CommandManager {
                 return;
             }
 
-            unknownCommand.handle(chatId);
+            unknownCommand.handle(chatId, new String[0]);
         } catch (Exception e) {
             log.atError()
                     .addKeyValue("chat_id", chatId)

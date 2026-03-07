@@ -13,6 +13,7 @@ public interface Command {
      * Выполняет команду для указанного чата.
      *
      * @param id идентификатор чата
+     * @param args дополнительные аргументы команды
      */
-    void handle(Long id);
+    void handle(Long id, String[] args);
 }

@@ -21,7 +21,7 @@ public class TrackCommand implements Command {
     }
 
     @Override
-    public void handle(Long id) {
+    public void handle(Long id, String[] args) {
         dialogService.start(id);
     }
 }

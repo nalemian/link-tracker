@@ -25,7 +25,7 @@ public class StartCommand implements Command {
     }
 
     @Override
-    public void handle(Long id) {
+    public void handle(Long id, String[] args) {
         scrapperClient.registerChat(id);
         messageSender.send(id, "Добро пожаловать! Используйте /help, чтобы посмотреть доступные команды.");
     }

@@ -42,14 +42,13 @@ public class HttpScrapperClient implements ScrapperClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientResponseException e) {
-            String body = e.getResponseBodyAsString();
             if (e.getStatusCode().value() == 409) {
                 throw new LinkAlreadyTrackedException("The link is already being tracked");
             }
             if (e.getStatusCode().value() == 404) {
                 throw new ChatNotFoundException("Chat not found");
             }
-            throw new ScrapperClientException("Scrapper error: " + body);
+            throw new ScrapperClientException("Scrapper error: " + e.getResponseBodyAsString());
         }
     }
 
@@ -65,17 +64,24 @@ public class HttpScrapperClient implements ScrapperClient {
     }
 
     @Override
-    public List<URI> getLinks(Long chatId) {
-        var response = restClient
-                .get()
-                .uri("/links")
-                .header("Tg-Chat-Id", chatId.toString())
-                .retrieve()
-                .body(ListLinksResponse.class);
+    public List<LinkResponse> getLinks(Long chatId) {
+        try {
+            var response = restClient
+                    .get()
+                    .uri("/links")
+                    .header("Tg-Chat-Id", chatId.toString())
+                    .retrieve()
+                    .body(ListLinksResponse.class);
 
-        if (response == null || response.links() == null || response.links().isEmpty()) {
-            return List.of();
+            if (response == null || response.links() == null || response.links().isEmpty()) {
+                return List.of();
+            }
+            return response.links();
+        } catch (RestClientResponseException e) {
+            if (e.getStatusCode().value() == 404) {
+                throw new ChatNotFoundException("Chat not found");
+            }
+            throw new ScrapperClientException("Scrapper error: " + e.getResponseBodyAsString());
         }
-        return response.links().stream().map(LinkResponse::url).toList();
     }
 }

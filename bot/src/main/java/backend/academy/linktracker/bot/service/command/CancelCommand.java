@@ -23,7 +23,7 @@ public class CancelCommand implements Command {
     }
 
     @Override
-    public void handle(Long id) {
+    public void handle(Long id, String[] args) {
         if (dialogService.isActive(id)) {
             dialogService.cancel(id);
             sender.send(id, "Процесс отменён.");

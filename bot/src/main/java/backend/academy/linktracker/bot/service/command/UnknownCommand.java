@@ -24,7 +24,7 @@ public class UnknownCommand implements Command {
     }
 
     @Override
-    public void handle(Long id) {
+    public void handle(Long id, String[] args) {
         messageSender.send(id, "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список доступных команд.");
     }
 }
