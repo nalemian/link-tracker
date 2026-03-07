@@ -1,6 +1,9 @@
 package backend.academy.linktracker.bot.service.dialog;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
+import backend.academy.linktracker.bot.client.exception.ChatNotFoundException;
+import backend.academy.linktracker.bot.client.exception.LinkAlreadyTrackedException;
+import backend.academy.linktracker.bot.client.exception.ScrapperClientException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import backend.academy.linktracker.bot.service.MessageSender;
@@ -64,7 +67,15 @@ public class TrackDialogService {
                     .toList();
         }
         repository.remove(chatId);
-        scrapperClient.addLink(chatId, session.link(), tags);
-        sender.send(chatId, "Ссылка добавлена.");
+        try {
+            scrapperClient.addLink(chatId, session.link(), tags);
+            sender.send(chatId, "Ссылка добавлена.");
+        } catch (LinkAlreadyTrackedException e) {
+            sender.send(chatId, "Эта ссылка уже отслеживается.");
+        } catch (ChatNotFoundException e) {
+            sender.send(chatId, "Вы не зарегистрированы. Используйте /start.");
+        } catch (ScrapperClientException e) {
+            sender.send(chatId, "Произошла ошибка при добавлении ссылки.");
+        }
     }
 }
