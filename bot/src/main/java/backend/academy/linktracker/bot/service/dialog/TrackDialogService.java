@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.service.dialog;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import backend.academy.linktracker.bot.service.MessageSender;
@@ -12,6 +13,7 @@ import java.util.List;
 public class TrackDialogService {
     private final TrackDialogRepository repository;
     private final MessageSender sender;
+    private final ScrapperClient scrapperClient;
 
     public void start(Long chatId) {
         repository.save(new TrackDialogState(chatId, TrackStep.WAITING_FOR_LINK, null, null));
@@ -62,6 +64,7 @@ public class TrackDialogService {
                     .toList();
         }
         repository.remove(chatId);
+        scrapperClient.addLink(chatId, session.link(), tags);
         sender.send(chatId, "Ссылка добавлена.");
     }
 }

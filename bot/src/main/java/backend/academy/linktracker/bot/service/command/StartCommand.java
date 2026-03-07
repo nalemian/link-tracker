@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.service.command;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.service.MessageSender;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class StartCommand implements Command {
     private final MessageSender messageSender;
+    private final ScrapperClient scrapperClient;
 
     @Override
     public String name() {
@@ -24,6 +26,7 @@ public class StartCommand implements Command {
 
     @Override
     public void handle(Long id) {
+        scrapperClient.registerChat(id);
         messageSender.send(id, "Добро пожаловать! Используйте /help, чтобы посмотреть доступные команды.");
     }
 }
