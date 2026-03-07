@@ -1,7 +1,9 @@
 package backend.academy.linktracker.bot.service.telegram;
 
+import backend.academy.linktracker.bot.service.MessageSender;
 import backend.academy.linktracker.bot.service.command.Command;
 import backend.academy.linktracker.bot.service.command.HelpCommand;
+import backend.academy.linktracker.bot.service.dialog.TrackDialogService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
@@ -23,14 +25,22 @@ import org.springframework.stereotype.Component;
 public class CommandManager {
     private final Map<String, Command> commands;
     private final Command unknownCommand;
+    private final TrackDialogService trackDialogService;
+    private final MessageSender messageSender;
 
     /**
      * Создаёт диспетчер команд, регистрирует команды в меню Telegram и запускает обработку обновлений.
      * @param commandList список всех команд
      * @param bot экземпляр Telegram-бота
      */
-    public CommandManager(List<Command> commandList, TelegramBot bot) {
+    public CommandManager(
+            List<Command> commandList,
+            TelegramBot bot,
+            TrackDialogService trackDialogService,
+            MessageSender messageSender) {
         this.commands = commandList.stream().collect(Collectors.toMap(Command::name, Function.identity()));
+        this.trackDialogService = trackDialogService;
+        this.messageSender = messageSender;
         this.unknownCommand = commands.get("unknown");
 
         HelpCommand helpCommand = (HelpCommand) commands.get("/help");
@@ -82,14 +92,39 @@ public class CommandManager {
         }
         String text = update.message().text();
         Long chatId = update.message().chat().id();
-        Command command = commands.getOrDefault(text, unknownCommand);
-        log.atInfo()
-                .addKeyValue("text", text)
-                .addKeyValue("command_handler", command.name())
-                .addKeyValue("chat_id", chatId)
-                .log("Found command");
+
         try {
-            command.handle(chatId);
+            if (text.startsWith("/")) {
+                if (trackDialogService.isActive(chatId) && !text.equals("/cancel") && !text.equals("/track")) {
+                    trackDialogService.cancel(chatId);
+                    messageSender.send(chatId, "Процесс отслеживания отменён.");
+                    log.atInfo()
+                            .addKeyValue("chat_id", chatId)
+                            .addKeyValue("reason", "interrupted by user command")
+                            .log("Cancelled tracking dialog");
+                }
+                Command command = commands.getOrDefault(text, unknownCommand);
+                log.atInfo()
+                        .addKeyValue("text", text)
+                        .addKeyValue("command_handler", command.name())
+                        .addKeyValue("chat_id", chatId)
+                        .log("Found command");
+
+                command.handle(chatId);
+                return;
+            }
+
+            if (trackDialogService.isActive(chatId)) {
+                log.atInfo()
+                        .addKeyValue("chat_id", chatId)
+                        .addKeyValue("text", text)
+                        .log("Handling dialog non-command message");
+
+                trackDialogService.handleMessage(chatId, text);
+                return;
+            }
+
+            unknownCommand.handle(chatId);
         } catch (Exception e) {
             log.atError()
                     .addKeyValue("chat_id", chatId)
