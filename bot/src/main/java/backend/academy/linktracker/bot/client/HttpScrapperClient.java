@@ -6,6 +6,7 @@ import backend.academy.linktracker.bot.client.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.client.dto.RemoveLinkRequest;
 import backend.academy.linktracker.bot.client.exception.ChatNotFoundException;
 import backend.academy.linktracker.bot.client.exception.LinkAlreadyTrackedException;
+import backend.academy.linktracker.bot.client.exception.LinkNotFoundException;
 import backend.academy.linktracker.bot.client.exception.ScrapperClientException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
@@ -43,24 +44,35 @@ public class HttpScrapperClient implements ScrapperClient {
                     .toBodilessEntity();
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 409) {
-                throw new LinkAlreadyTrackedException("The link is already being tracked");
+                throw new LinkAlreadyTrackedException();
             }
             if (e.getStatusCode().value() == 404) {
-                throw new ChatNotFoundException("Chat not found");
+                throw new ChatNotFoundException();
             }
-            throw new ScrapperClientException("Scrapper error: " + e.getResponseBodyAsString());
+            throw new ScrapperClientException();
         }
     }
 
     @Override
     public void removeLink(Long chatId, URI link) {
-        restClient
-                .method(HttpMethod.DELETE)
-                .uri("/links")
-                .header("Tg-Chat-Id", chatId.toString())
-                .body(new RemoveLinkRequest(link))
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient
+                    .method(HttpMethod.DELETE)
+                    .uri("/links")
+                    .header("Tg-Chat-Id", chatId.toString())
+                    .body(new RemoveLinkRequest(link))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            if (e.getStatusCode().value() == 404) {
+                String body = e.getResponseBodyAsString();
+                if (body.contains("Chat")) {
+                    throw new ChatNotFoundException();
+                }
+                throw new LinkNotFoundException();
+            }
+            throw new ScrapperClientException();
+        }
     }
 
     @Override
@@ -79,9 +91,9 @@ public class HttpScrapperClient implements ScrapperClient {
             return response.links();
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 404) {
-                throw new ChatNotFoundException("Chat not found");
+                throw new ChatNotFoundException();
             }
-            throw new ScrapperClientException("Scrapper error: " + e.getResponseBodyAsString());
+            throw new ScrapperClientException();
         }
     }
 }
