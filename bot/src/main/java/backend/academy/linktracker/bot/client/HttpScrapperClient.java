@@ -16,6 +16,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+/**
+ * HTTP-клиент для взаимодействия с Scrapper API.
+ */
 @Component
 @RequiredArgsConstructor
 public class HttpScrapperClient implements ScrapperClient {

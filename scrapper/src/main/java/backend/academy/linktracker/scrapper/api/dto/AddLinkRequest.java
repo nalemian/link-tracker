@@ -21,6 +21,4 @@ public class AddLinkRequest {
     private URI link;
 
     private List<String> tags;
-
-    private List<String> filters;
 }

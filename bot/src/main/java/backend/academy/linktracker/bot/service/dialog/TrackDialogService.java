@@ -9,10 +9,16 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+/**
+ * Сервис управления диалогом команды /track.
+ * Отвечает за пошаговую обработку ввода пользователя.
+ */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TrackDialogService {
     private final TrackDialogRepository repository;
     private final MessageSender sender;
@@ -52,6 +58,11 @@ public class TrackDialogService {
             repository.save(new TrackDialogState(chatId, TrackStep.WAITING_FOR_TAGS, url, null));
             sender.send(chatId, "Введите теги через запятую c пробелом или отправьте '-', чтобы пропустить.");
         } catch (Exception e) {
+            log.atWarn()
+                .addKeyValue("chat_id", chatId)
+                .addKeyValue("message", message)
+                .log("Invalid link format");
+
             sender.send(chatId, "Некорректная ссылка, попробуйте ещё раз.");
         }
     }
@@ -75,6 +86,11 @@ public class TrackDialogService {
         } catch (ChatNotFoundException e) {
             sender.send(chatId, "Вы не зарегистрированы. Используйте /start.");
         } catch (ScrapperClientException e) {
+            log.atWarn()
+                .addKeyValue("chat_id", chatId)
+                .addKeyValue("link", session.link())
+                .log("Failed to register link");
+
             sender.send(chatId, "Произошла ошибка при добавлении ссылки.");
         }
     }

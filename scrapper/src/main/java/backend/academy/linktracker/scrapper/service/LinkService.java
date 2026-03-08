@@ -29,7 +29,7 @@ public class LinkService {
         return linkRepository.findUserLinks(chatId);
     }
 
-    public LinkEntity addLink(Long chatId, URI link, List<String> tags, List<String> filters) {
+    public LinkEntity addLink(Long chatId, URI link, List<String> tags) {
         checkChatExistence(chatId);
         if (linkRepository.isTracked(chatId, link)) {
             throw new LinkAlreadyTrackedException(link);

@@ -4,3 +4,7 @@ app:
     token: test-token
     update-listener-sleep: 1s
     debug: true
+
+  clients:
+    scrapper:
+      base-url: http://localhost:8081

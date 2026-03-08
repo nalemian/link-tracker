@@ -12,6 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+/**
+ * Планировщик проверки обновлений отслеживаемых ссылок.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j

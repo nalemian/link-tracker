@@ -53,7 +53,7 @@ public class LinkController {
                 .addKeyValue("link", request.getLink())
                 .log("Received add link request");
 
-        var linkEntity = linkService.addLink(chatId, request.getLink(), request.getTags(), request.getFilters());
+        var linkEntity = linkService.addLink(chatId, request.getLink(), request.getTags());
 
         return ResponseEntity.ok(LinkResponse.builder()
                 .id(linkEntity.id())

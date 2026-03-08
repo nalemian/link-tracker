@@ -10,21 +10,31 @@ import org.springframework.stereotype.Component;
 @Component
 public class LinkParser {
 
-    public boolean isGithub(URI uri) {
-        return uri.getHost().contains("github.com");
+    public boolean isGithub(URI url) {
+        return url.getHost() != null && url.getHost().contains("github.com");
     }
 
-    public boolean isStackOverflow(URI uri) {
-        return uri.getHost().contains("stackoverflow.com");
+    public boolean isStackOverflow(URI url) {
+        return url.getHost() != null && url.getHost().contains("stackoverflow.com");
     }
 
-    public String[] parseGithub(URI uri) {
-        String[] parts = uri.getPath().split("/");
-        return new String[] {parts[1], parts[2]};
+    public String[] parseGithub(URI url) {
+        String[] parts = url.getPath().split("/");
+        if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
+            throw new IllegalArgumentException("Invalid GitHub URL: " + url);
+        }
+        return new String[]{parts[1], parts[2]};
     }
 
-    public long parseStackOverflowId(URI uri) {
-        String[] parts = uri.getPath().split("/");
-        return Long.parseLong(parts[2]);
+    public long parseStackOverflowId(URI url) {
+        String[] parts = url.getPath().split("/");
+        if (parts.length < 3) {
+            throw new IllegalArgumentException("Invalid StackOverflow URL: " + url);
+        }
+        try {
+            return Long.parseLong(parts[2]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid StackOverflow question id: " + url);
+        }
     }
 }

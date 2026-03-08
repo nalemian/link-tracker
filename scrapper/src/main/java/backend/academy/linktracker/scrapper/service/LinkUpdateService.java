@@ -7,17 +7,20 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/**
+ * Делегирует получение lastUpdated соответствующему клиенту.
+ */
 @Service
 @RequiredArgsConstructor
 public class LinkUpdateService {
 
     private final List<UpdateClient> clients;
 
-    public OffsetDateTime getLastUpdate(URI uri) {
+    public OffsetDateTime getLastUpdate(URI url) {
         return clients.stream()
-                .filter(client -> client.supports(uri))
+                .filter(client -> client.supports(url))
                 .findFirst()
-                .orElseThrow()
-                .getLastUpdate(uri);
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported link " +url))
+                .getLastUpdate(url);
     }
 }
