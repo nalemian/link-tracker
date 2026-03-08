@@ -23,7 +23,7 @@ public class LinkParser {
         if (parts.length < 3 || parts[1].isBlank() || parts[2].isBlank()) {
             throw new IllegalArgumentException("Invalid GitHub URL: " + url);
         }
-        return new String[]{parts[1], parts[2]};
+        return new String[] {parts[1], parts[2]};
     }
 
     public long parseStackOverflowId(URI url) {

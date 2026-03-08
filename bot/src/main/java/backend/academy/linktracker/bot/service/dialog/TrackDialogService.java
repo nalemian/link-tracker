@@ -59,9 +59,9 @@ public class TrackDialogService {
             sender.send(chatId, "Введите теги через запятую c пробелом или отправьте '-', чтобы пропустить.");
         } catch (Exception e) {
             log.atWarn()
-                .addKeyValue("chat_id", chatId)
-                .addKeyValue("message", message)
-                .log("Invalid link format");
+                    .addKeyValue("chat_id", chatId)
+                    .addKeyValue("message", message)
+                    .log("Invalid link format");
 
             sender.send(chatId, "Некорректная ссылка, попробуйте ещё раз.");
         }
@@ -87,9 +87,9 @@ public class TrackDialogService {
             sender.send(chatId, "Вы не зарегистрированы. Используйте /start.");
         } catch (ScrapperClientException e) {
             log.atWarn()
-                .addKeyValue("chat_id", chatId)
-                .addKeyValue("link", session.link())
-                .log("Failed to register link");
+                    .addKeyValue("chat_id", chatId)
+                    .addKeyValue("link", session.link())
+                    .log("Failed to register link");
 
             sender.send(chatId, "Произошла ошибка при добавлении ссылки.");
         }

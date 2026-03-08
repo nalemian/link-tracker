@@ -20,7 +20,7 @@ public class LinkUpdateService {
         return clients.stream()
                 .filter(client -> client.supports(url))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unsupported link " +url))
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported link " + url))
                 .getLastUpdate(url);
     }
 }

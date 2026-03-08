@@ -1,24 +1,22 @@
 package backend.academy.linktracker.bot.service.command;
 
-import backend.academy.linktracker.bot.configuration.properties.TelegramProperties;
-import org.awaitility.Awaitility;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.findAll;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.findAll;
-import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathTemplate;
 import static com.github.tomakehurst.wiremock.stubbing.Scenario.STARTED;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+
+import backend.academy.linktracker.bot.configuration.properties.TelegramProperties;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import org.awaitility.Awaitility;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public abstract class TestTelegramMethods {
 
@@ -69,10 +67,9 @@ public abstract class TestTelegramMethods {
     }
 
     protected void awaitMessages(int expectedCount) {
-        Awaitility.await()
-                .atMost(Duration.ofSeconds(5))
-                .untilAsserted(() -> assertThat(findAll(postRequestedFor(urlMatching("/bot[^/]+/sendMessage"))))
-                        .hasSize(expectedCount));
+        Awaitility.await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> assertThat(
+                        findAll(postRequestedFor(urlMatching("/bot[^/]+/sendMessage"))))
+                .hasSize(expectedCount));
     }
 
     protected String getDecodedMessage() {

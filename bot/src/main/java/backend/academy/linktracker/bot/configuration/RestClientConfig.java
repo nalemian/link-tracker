@@ -11,8 +11,6 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
     @Bean
     public RestClient restClient(ScrapperClientProperties properties) {
-        return RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .build();
+        return RestClient.builder().baseUrl(properties.getBaseUrl()).build();
     }
 }
