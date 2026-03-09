@@ -29,14 +29,14 @@ class TrackCommandIntegrationTest extends TestTelegramMethods implements WithAss
     @Test
     void trackValidLinkFlow() {
         stubSendMessage();
-        stubUpdate("track", 1, 111, "/track");
+        stubUpdate("track", 1, 100, "/track");
         awaitMessages(1);
         getDecodedMessage();
-        stubUpdate("trackLink", 2, 111, "https://github.com/user/repo");
+        stubUpdate("trackLink", 2, 100, "https://github.com/user/repo");
         awaitMessages(2);
         getDecodedMessage();
         stubFor(post(urlEqualTo("/links")).willReturn(aResponse().withStatus(200)));
-        stubUpdate("trackTag", 3, 111, "-");
+        stubUpdate("trackTag", 3, 100, "-");
         awaitMessages(3);
         verify(postRequestedFor(urlEqualTo("/links")));
         var decoded = getDecodedMessage();
@@ -50,10 +50,10 @@ class TrackCommandIntegrationTest extends TestTelegramMethods implements WithAss
     @Test
     void trackInvalidLink() {
         stubSendMessage();
-        stubUpdate("track2", 1, 111, "/track");
+        stubUpdate("track2", 1, 100, "/track");
         awaitMessages(1);
         getDecodedMessage();
-        stubUpdate("trackLink2", 2, 111, "tbank://github.com/user/repo");
+        stubUpdate("trackLink2", 2, 100, "tbank://github.com/user/repo");
         awaitMessages(2);
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("Некорректная ссылка, отправьте ссылку в формате http:// или https://");
@@ -66,14 +66,14 @@ class TrackCommandIntegrationTest extends TestTelegramMethods implements WithAss
     @Test
     void trackAlreadyTracked() {
         stubSendMessage();
-        stubUpdate("track3", 1, 111, "/track");
+        stubUpdate("track3", 1, 100, "/track");
         awaitMessages(1);
         getDecodedMessage();
-        stubUpdate("trackLink3", 2, 111, "https://github.com/user/repo");
+        stubUpdate("trackLink3", 2, 100, "https://github.com/user/repo");
         awaitMessages(2);
         getDecodedMessage();
         stubFor(post(urlEqualTo("/links")).willReturn(aResponse().withStatus(409)));
-        stubUpdate("trackTag3", 3, 111, "-");
+        stubUpdate("trackTag3", 3, 100, "-");
         awaitMessages(3);
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("Эта ссылка уже отслеживается.");

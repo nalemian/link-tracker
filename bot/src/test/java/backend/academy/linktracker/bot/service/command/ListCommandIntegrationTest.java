@@ -28,19 +28,19 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
     void listWithLinks() {
         stubSendMessage();
         stubRegisterChat();
-        stubUpdate("start", 1, 111, "/start");
+        stubUpdate("start", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
         stubFor(get(urlEqualTo("/links"))
-                .withHeader("Tg-Chat-Id", equalTo("111"))
+                .withHeader("Tg-Chat-Id", equalTo("100"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
                         .withBody("""
-            {"links":[{"id":1,"url":"https://github.com/test/repo","tags":[]}],"size":1}
-            """)));
+                            {"links":[{"id":1,"url":"https://github.com/test/repo","tags":[]}],"size":1}
+                            """)));
 
-        stubUpdate("list", 2, 111, "/list");
+        stubUpdate("list", 2, 100, "/list");
         awaitMessages(2);
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("https://github.com/test/repo");
@@ -54,18 +54,18 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
     void listEmpty() {
         stubSendMessage();
         stubRegisterChat();
-        stubUpdate("start2", 100, 111, "/start");
+        stubUpdate("start2", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
         stubFor(get(urlEqualTo("/links"))
-                .withHeader("Tg-Chat-Id", equalTo("111"))
+                .withHeader("Tg-Chat-Id", equalTo("100"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
                         .withBody("""
-            {"links":[],"size":0}
-            """)));
-        stubUpdate("list2", 101, 111, "/list");
+                            {"links":[],"size":0}
+                            """)));
+        stubUpdate("list2", 2, 100, "/list");
         awaitMessages(2);
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("Нет отслеживаемых ссылок");
@@ -73,26 +73,32 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
 
     /**
      * Пользователь запрашивает список ссылок по тегу.
-     * Тест проверяет, что бот возвращает только нужные ссылки.
+     * Тест проверяет, что бот возвращает только ссылки, имеющие этот тег.
      */
     @Test
     void listByTag() {
         stubSendMessage();
         stubRegisterChat();
-        stubUpdate("start", 1, 111, "/start");
+        stubUpdate("start", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
         stubFor(get(urlEqualTo("/links"))
-            .withHeader("Tg-Chat-Id", equalTo("111"))
-            .willReturn(aResponse()
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
-                    {"links":[{"id":1,"url":"https://github.com/test/repo","tags":["work"]}],"size":1}
-                    """)));
-
-        stubUpdate("listTag", 2, 111, "/list work");
+                .withHeader("Tg-Chat-Id", equalTo("100"))
+                .willReturn(aResponse()
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
+                            {
+                              "links":[
+                                {"id":1,"url":"https://github.com/test/repo1","tags":["work"]},
+                                {"id":2,"url":"https://github.com/test/repo2","tags":["tbank"]}
+                              ],
+                              "size":2
+                            }
+                            """)));
+        stubUpdate("listTag", 2, 100, "/list work");
         awaitMessages(2);
         var decoded = getDecodedMessage();
-        assertThat(decoded).contains("https://github.com/test/repo");
+        assertThat(decoded).contains("https://github.com/test/repo1");
+        assertThat(decoded).doesNotContain("https://github.com/test/repo2");
     }
 }

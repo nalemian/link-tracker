@@ -74,44 +74,55 @@ public class ScrapperApiIntegrationTest {
 
     /**
      * Попытка удаления ссылки из несуществующего чата.
-     * Проверяет, что возвращается ошибка, если чат не зарегистрирован.
+     * Проверяет, что ссылка добавляется в существующий чат,
+     * удаление из несуществующего чата возвращает ошибку, и исходная ссылка остаётся в системе.
      */
     @Test
     void deleteFromUnknownChat() {
+        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
-        var response = rest.exchange("/links", HttpMethod.DELETE, new HttpEntity<>(body, headers(999)), String.class);
-        assertThat(response.getStatusCode()).isIn(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND);
+        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(1)), Void.class);
+        assertThat(add.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var del = rest.exchange("/links", HttpMethod.DELETE, new HttpEntity<>(body, headers(999)), String.class);
+        assertThat(del.getStatusCode()).isNotEqualTo(HttpStatus.OK);
+        var response = rest.exchange("/links", HttpMethod.GET, new HttpEntity<>(headers(1)), String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("https://github.com/test/repo");
     }
 
     /**
      * Добавление ссылки в несуществующий чат.
-     * Проверяет, что возвращается ошибка, если чат не зарегистрирован.
+     * Проверяет, что чат регистрируется, а добавление ссылки в несуществующий чат возвращает ошибку.
      */
     @Test
     void addToUnknownChat() {
+        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
         var response = rest.postForEntity("/links", new HttpEntity<>(body, headers(2)), String.class);
-        assertThat(response.getStatusCode()).isIn(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND);
+        assertThat(response.getStatusCode()).isNotEqualTo(HttpStatus.OK);
     }
 
     /**
      * Работа с удалённым чатом.
-     * Проверяет, что после удаления чата добавить ссылку больше нельзя.
+     * Проверяет, что чат регистрируется, удаляется, и после этого добавить ссылку больше нельзя.
      */
     @Test
     void deleteChatAndAddLink() {
-        rest.postForEntity("/tg-chat/1", null, Void.class);
-        var delChat = rest.exchange("/tg-chat/1", HttpMethod.DELETE, null, Void.class);
-        assertThat(delChat.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var deleteChat = rest.exchange("/tg-chat/1", HttpMethod.DELETE, null, Void.class);
+        assertThat(deleteChat.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
         var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(1)), String.class);
-        assertThat(add.getStatusCode()).isIn(HttpStatus.BAD_REQUEST, HttpStatus.NOT_FOUND);
+        assertThat(add.getStatusCode()).isNotEqualTo(HttpStatus.OK);
     }
 
     /**

@@ -29,12 +29,12 @@ class UpdatesControllerTest {
      * Корректный запрос боту.
      */
     @Test
-    void validRequest() throws Exception {
+    void handleValidRequest() throws Exception {
         mockMvc.perform(post("/updates").contentType(MediaType.APPLICATION_JSON).content("""
             {
               "id":1,
               "url":"https://github.com/test/repo",
-              "description":"upd",
+              "description":"update",
               "tgChatIds":[1]
             }
             """))
@@ -45,7 +45,7 @@ class UpdatesControllerTest {
      * Некорректный запрос боту.
      */
     @Test
-    void invalidRequest() throws Exception {
+    void handleInvalidRequest() throws Exception {
         mockMvc.perform(post("/updates").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
     }
