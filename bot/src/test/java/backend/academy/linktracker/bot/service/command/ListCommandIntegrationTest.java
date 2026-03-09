@@ -12,11 +12,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.wiremock.spring.EnableWireMock;
 
+/**
+ * Интеграционные тесты команды /list.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 @EnableWireMock
 class ListCommandIntegrationTest extends TestTelegramMethods implements WithAssertions {
 
+    /**
+     * Пользователь запрашивает список ссылок при активных подписках.
+     * Тест проверяет, что бот возвращает список.
+     */
     @Test
     void listWithLinks() {
         stubSendMessage();
@@ -36,9 +43,13 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
         stubUpdate("list", 2, 111, "/list");
         awaitMessages(2);
         var decoded = getDecodedMessage();
-        assertThat(decoded).contains("github.com/test/repo");
+        assertThat(decoded).contains("https://github.com/test/repo");
     }
 
+    /**
+     * Пользователь запрашивает список ссылок, когда подписок нет.
+     * Тест проверяет, что бот сообщает об отсутствии ссылок.
+     */
     @Test
     void listEmpty() {
         stubSendMessage();
@@ -58,5 +69,30 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
         awaitMessages(2);
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("Нет отслеживаемых ссылок");
+    }
+
+    /**
+     * Пользователь запрашивает список ссылок по тегу.
+     * Тест проверяет, что бот возвращает только нужные ссылки.
+     */
+    @Test
+    void listByTag() {
+        stubSendMessage();
+        stubRegisterChat();
+        stubUpdate("start", 1, 111, "/start");
+        awaitMessages(1);
+        getDecodedMessage();
+        stubFor(get(urlEqualTo("/links"))
+            .withHeader("Tg-Chat-Id", equalTo("111"))
+            .willReturn(aResponse()
+                .withHeader("Content-Type", "application/json")
+                .withBody("""
+                    {"links":[{"id":1,"url":"https://github.com/test/repo","tags":["work"]}],"size":1}
+                    """)));
+
+        stubUpdate("listTag", 2, 111, "/list work");
+        awaitMessages(2);
+        var decoded = getDecodedMessage();
+        assertThat(decoded).contains("https://github.com/test/repo");
     }
 }

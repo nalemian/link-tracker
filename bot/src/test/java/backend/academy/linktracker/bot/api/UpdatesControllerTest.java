@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot.api;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +12,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.wiremock.spring.EnableWireMock;
 
+/**
+ * Интеграционные тесты для /updates.
+ * Проверяют обработку уведомлений от Scrapper.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 @EnableWireMock
@@ -22,6 +25,9 @@ class UpdatesControllerTest {
     @Autowired
     MockMvc mockMvc;
 
+    /**
+     * Корректный запрос боту.
+     */
     @Test
     void validRequest() throws Exception {
         mockMvc.perform(post("/updates").contentType(MediaType.APPLICATION_JSON).content("""
@@ -35,6 +41,9 @@ class UpdatesControllerTest {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * Некорректный запрос боту.
+     */
     @Test
     void invalidRequest() throws Exception {
         mockMvc.perform(post("/updates").contentType(MediaType.APPLICATION_JSON).content("{}"))
