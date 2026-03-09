@@ -58,16 +58,16 @@ public class ScrapperApiIntegrationTest {
      */
     @Test
     void addDeleteGet() {
-        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        var reg = rest.postForEntity("/tg-chat/2", null, Void.class);
         assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
-        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(1)), Void.class);
+        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(2)), Void.class);
         assertThat(add.getStatusCode()).isEqualTo(HttpStatus.OK);
-        var del = rest.exchange("/links", HttpMethod.DELETE, new HttpEntity<>(body, headers(1)), Void.class);
+        var del = rest.exchange("/links", HttpMethod.DELETE, new HttpEntity<>(body, headers(2)), Void.class);
         assertThat(del.getStatusCode()).isEqualTo(HttpStatus.OK);
-        var response = rest.exchange("/links", HttpMethod.GET, new HttpEntity<>(headers(1)), String.class);
+        var response = rest.exchange("/links", HttpMethod.GET, new HttpEntity<>(headers(2)), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).doesNotContain("https://github.com/test/repo");
     }
@@ -79,16 +79,16 @@ public class ScrapperApiIntegrationTest {
      */
     @Test
     void deleteFromUnknownChat() {
-        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        var reg = rest.postForEntity("/tg-chat/3", null, Void.class);
         assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
-        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(1)), Void.class);
+        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(3)), Void.class);
         assertThat(add.getStatusCode()).isEqualTo(HttpStatus.OK);
         var del = rest.exchange("/links", HttpMethod.DELETE, new HttpEntity<>(body, headers(999)), String.class);
         assertThat(del.getStatusCode()).isNotEqualTo(HttpStatus.OK);
-        var response = rest.exchange("/links", HttpMethod.GET, new HttpEntity<>(headers(1)), String.class);
+        var response = rest.exchange("/links", HttpMethod.GET, new HttpEntity<>(headers(3)), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).contains("https://github.com/test/repo");
     }
@@ -99,12 +99,12 @@ public class ScrapperApiIntegrationTest {
      */
     @Test
     void addToUnknownChat() {
-        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        var reg = rest.postForEntity("/tg-chat/4", null, Void.class);
         assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
-        var response = rest.postForEntity("/links", new HttpEntity<>(body, headers(2)), String.class);
+        var response = rest.postForEntity("/links", new HttpEntity<>(body, headers(7)), String.class);
         assertThat(response.getStatusCode()).isNotEqualTo(HttpStatus.OK);
     }
 
@@ -114,14 +114,14 @@ public class ScrapperApiIntegrationTest {
      */
     @Test
     void deleteChatAndAddLink() {
-        var reg = rest.postForEntity("/tg-chat/1", null, Void.class);
+        var reg = rest.postForEntity("/tg-chat/5", null, Void.class);
         assertThat(reg.getStatusCode()).isEqualTo(HttpStatus.OK);
-        var deleteChat = rest.exchange("/tg-chat/1", HttpMethod.DELETE, null, Void.class);
+        var deleteChat = rest.exchange("/tg-chat/5", HttpMethod.DELETE, null, Void.class);
         assertThat(deleteChat.getStatusCode()).isEqualTo(HttpStatus.OK);
         var body = """
             {"link":"https://github.com/test/repo","tags":[]}
             """;
-        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(1)), String.class);
+        var add = rest.postForEntity("/links", new HttpEntity<>(body, headers(5)), String.class);
         assertThat(add.getStatusCode()).isNotEqualTo(HttpStatus.OK);
     }
 
@@ -131,7 +131,7 @@ public class ScrapperApiIntegrationTest {
      */
     @Test
     void deleteNonExistingChat() {
-        var response = rest.exchange("/tg-chat/1", HttpMethod.DELETE, null, String.class);
+        var response = rest.exchange("/tg-chat/6", HttpMethod.DELETE, null, String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }
