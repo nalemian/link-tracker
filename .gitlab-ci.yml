@@ -51,6 +51,7 @@ test:
     - apk add --no-cache docker-cli
     - echo "$CI_JOB_TOKEN" | docker login gitlab.education.tbank.ru:443 -u gitlab-ci-token --password-stdin
   script:
+    - ./mvnw package -DskipTests -Djacoco.skip=true
     - docker build -t linktracker-scrapper:latest scrapper/
     - docker build -t linktracker-bot:latest bot/
     - ./mvnw verify
