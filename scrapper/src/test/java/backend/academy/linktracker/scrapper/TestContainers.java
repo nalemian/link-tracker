@@ -17,7 +17,7 @@ public abstract class TestContainers {
 
     @Container
     protected static GenericContainer<?> scrapper = new GenericContainer<>("linktracker-scrapper:latest")
-            .withImagePullPolicy(PullPolicy.defaultPolicy())
+            .withImagePullPolicy(imageName -> false)
             .withNetwork(network)
             .withNetworkAliases("scrapper")
             .withEnv("SERVER_PORT", "8081")
@@ -27,7 +27,7 @@ public abstract class TestContainers {
 
     @Container
     protected static GenericContainer<?> bot = new GenericContainer<>("linktracker-bot:latest")
-            .withImagePullPolicy(PullPolicy.defaultPolicy())
+            .withImagePullPolicy(imageName -> false)
             .withNetwork(network)
             .withNetworkAliases("bot")
             .withEnv("SERVER_PORT", "8080")
