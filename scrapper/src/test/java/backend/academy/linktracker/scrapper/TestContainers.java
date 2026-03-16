@@ -4,6 +4,7 @@ import java.time.Duration;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.PullPolicy;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -16,6 +17,7 @@ public abstract class TestContainers {
 
     @Container
     protected static GenericContainer<?> scrapper = new GenericContainer<>("linktracker-scrapper:latest")
+            .withImagePullPolicy(PullPolicy.defaultPolicy())
             .withNetwork(network)
             .withNetworkAliases("scrapper")
             .withEnv("SERVER_PORT", "8081")
@@ -25,6 +27,7 @@ public abstract class TestContainers {
 
     @Container
     protected static GenericContainer<?> bot = new GenericContainer<>("linktracker-bot:latest")
+            .withImagePullPolicy(PullPolicy.defaultPolicy())
             .withNetwork(network)
             .withNetworkAliases("bot")
             .withEnv("SERVER_PORT", "8080")
