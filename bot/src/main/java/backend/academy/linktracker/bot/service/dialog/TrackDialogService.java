@@ -3,6 +3,7 @@ package backend.academy.linktracker.bot.service.dialog;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.client.exception.ChatNotFoundException;
 import backend.academy.linktracker.bot.client.exception.LinkAlreadyTrackedException;
+import backend.academy.linktracker.bot.client.exception.LinkNotFoundException;
 import backend.academy.linktracker.bot.client.exception.ScrapperClientException;
 import backend.academy.linktracker.bot.service.MessageSender;
 import java.net.URI;
@@ -92,6 +93,25 @@ public class TrackDialogService {
                     .log("Failed to register link");
 
             sender.send(chatId, "Произошла ошибка при добавлении ссылки.");
+        }
+    }
+
+    public void untrack(Long chatId, String message) {
+        try {
+            URI uri = URI.create(message.trim());
+            scrapperClient.removeLink(chatId, uri);
+            sender.send(chatId, "Ссылка удалена из отслеживания.");
+        } catch (ChatNotFoundException e) {
+            sender.send(chatId, "Вы не зарегистрированы. Используйте /start.");
+        } catch (LinkNotFoundException e) {
+            sender.send(chatId, "Ссылка не найдена.");
+        } catch (ScrapperClientException e) {
+            log.atWarn()
+                    .addKeyValue("chat_id", chatId)
+                    .addKeyValue("url", message)
+                    .log("Failed to untrack link");
+
+            sender.send(chatId, "Произошла ошибка при удалении ссылки.");
         }
     }
 }
