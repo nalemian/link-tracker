@@ -90,6 +90,7 @@ class TelegramBotIntegrationTest implements WithAssertions {
 
     @Test
     void startCommandReturnsGreetings() {
+        stubFor(post(urlMatching("/tg-chat/\\d+")).willReturn(aResponse().withStatus(200)));
         stubUpdate("Start Command", 1, 111, "/start");
         stubSendMessage();
         var decoded = getDecodedMessage();
@@ -104,10 +105,15 @@ class TelegramBotIntegrationTest implements WithAssertions {
         stubSendMessage();
 
         var decoded = getDecodedMessage();
-        assertThat(decoded).contains("chat_id=222").contains("""
-            text=Доступные команды:
-            /help - список команд
-            /start - начать пользование""");
+        assertThat(decoded)
+                .contains("chat_id=222")
+                .contains("text=Доступные команды:")
+                .contains("/help - список команд")
+                .contains("/start - начать пользование")
+                .contains("/cancel - прервать текущий процесс")
+                .contains("/list - показать список отслеживаемых ссылок (можно фильтровать по тегу: /list <tag>)")
+                .contains("/track - начать отслеживание ссылки")
+                .contains("/untrack - убрать отслеживание ссылки (/untrack <url>)");
     }
 
     @Test
