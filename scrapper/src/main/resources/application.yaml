@@ -4,8 +4,21 @@ server:
 spring:
   application:
     name: scrapper
+  datasource:
+    url: jdbc:postgresql://localhost:5432/scrapper
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
 
 app:
+  access-type: SQL
+  clients:
+    bot-base-url: http://localhost:8080
+    github-base-url: https://api.github.com
+    stackoverflow-base-url: https://api.stackexchange.com/2.3
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE

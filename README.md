@@ -2,7 +2,7 @@
 
 LinkTracker – Telegram-бот, который отслеживает изменения на веб-страницах и оперативно информирует пользователя о них.
 
-## Запуск и настройка токена:
+## Запуск и настройка Telegram-токена:
 
 ### Получение токена:
 
@@ -19,5 +19,36 @@ LinkTracker – Telegram-бот, который отслеживает изме�
 ### Альтернативно (без плагина):
 
 Run -> Edit Configurations -> в настройках BotApplication для пакета bot в Environment variables вставить TELEGRAM_TOKEN=ваш_токен
+
+## Запуск PostgreSQL и сервисов
+
+База данных и миграции запускаются и останавливаются через docker-compose:
+
+```shell
+docker compose up -d
+docker compose down
+```
+
+Сервисы Bot и Scrapper запускаются отдельно из IDE.
+
+## Docker и запуск тестов
+
+Для интеграционных end-to-end тестов используется **Testcontainers**: сервисы Bot и Scrapper запускаются в отдельных Docker-контейнерах.
+
+Перед запуском тестов необходимо собрать Docker-образы сервисов. Для этого Docker должен быть установлен и запущен. Затем нужно выполнить в терминале из корня проекта:
+
+```shell
+./mvnw package -DskipTests
+docker build -t linktracker-scrapper:latest ./scrapper
+docker build -t linktracker-bot:latest ./bot
+```
+
+Затем можно запустить отдельный тестовый класс через Run в IDE или выполнить все тесты проекта:
+
+```shell
+./mvnw verify
+```
+
+Эта команда автоматически запустит контейнеры Bot и Scrapper, выполнит все тесты и остановит контейнеры.
 
 Полезную для разработки проекта информацию вы можете найти в файле [HELP.md](./HELP.md).
