@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.repository.orm;
 
 import backend.academy.linktracker.scrapper.model.LinkEntity;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.orm.entity.JpaChatEntity;
 import backend.academy.linktracker.scrapper.repository.orm.entity.JpaLinkChatEntity;
@@ -10,9 +11,13 @@ import backend.academy.linktracker.scrapper.repository.orm.entity.JpaTagEntity;
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -109,6 +114,29 @@ public class OrmLinkRepository implements LinkRepository {
             linkEntity.setLastUpdated(time.toLocalDateTime());
             jpaLinkRepository.save(linkEntity);
         });
+    }
+
+    @Override
+    public List<TrackedLink> findTrackedLinksBatch(int limit, int offset) {
+        var page = PageRequest.of(offset / limit, limit);
+        List<JpaLinkEntity> batch = jpaLinkRepository.findAllTracked(page).getContent();
+        Map<Long, TrackedLink> map = new HashMap<>();
+        for (JpaLinkEntity link : batch) {
+            Long linkId = link.getId();
+            List<Long> chatIds = jpaLinkChatRepository.findAllByLink_Id(linkId).stream()
+                    .map(linkChat -> linkChat.getChat().getId())
+                    .toList();
+            map.put(
+                    linkId,
+                    new TrackedLink(
+                            linkId,
+                            URI.create(link.getUrl()),
+                            link.getLastUpdated() == null
+                                    ? null
+                                    : link.getLastUpdated().atOffset(ZoneOffset.UTC),
+                            new ArrayList<>(chatIds)));
+        }
+        return new ArrayList<>(map.values());
     }
 
     private List<String> findTags(Long chatId, Long linkId) {

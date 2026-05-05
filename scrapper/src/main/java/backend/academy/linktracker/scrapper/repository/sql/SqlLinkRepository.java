@@ -1,11 +1,13 @@
 package backend.academy.linktracker.scrapper.repository.sql;
 
 import backend.academy.linktracker.scrapper.model.LinkEntity;
+import backend.academy.linktracker.scrapper.model.TrackedLink;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import java.net.URI;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -182,6 +184,31 @@ public class SqlLinkRepository implements LinkRepository {
                 SET last_updated = ?
                 WHERE url = ?
             """, Timestamp.from(time.toInstant()), link.toString());
+    }
+
+    @Override
+    public List<TrackedLink> findTrackedLinksBatch(int limit, int offset) {
+        return jdbcTemplate.query(
+                """
+                    SELECT l.id,
+                           l.url,
+                           l.last_updated,
+                           array_agg(lc.chat_id) AS chat_ids
+                    FROM links l
+                    JOIN link_chat lc ON lc.link_id = l.id
+                    GROUP BY l.id, l.url, l.last_updated
+                    ORDER BY l.id
+                    LIMIT ? OFFSET ?
+                """,
+                (resultSet, rowNum) -> {
+                    Long id = resultSet.getLong("id");
+                    URI url = URI.create(resultSet.getString("url"));
+                    OffsetDateTime lastUpdated = toOffsetDateTime(resultSet.getTimestamp("last_updated"));
+                    Long[] chatArray = (Long[]) resultSet.getArray("chat_ids").getArray();
+                    return new TrackedLink(id, url, lastUpdated, Arrays.asList(chatArray));
+                },
+                limit,
+                offset);
     }
 
     private List<String> findTags(Long chatId, Long linkId) {

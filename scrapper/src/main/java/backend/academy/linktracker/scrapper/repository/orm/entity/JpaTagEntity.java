@@ -7,8 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
-import lombok.Setter;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor
 @Getter
 @Entity
 @Table(name = "tags")
@@ -18,11 +19,8 @@ public class JpaTagEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Setter
     @Column(name = "name", nullable = false, unique = true)
     private String name;
-
-    public JpaTagEntity() {}
 
     public JpaTagEntity(String name) {
         this.name = name;

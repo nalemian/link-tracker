@@ -2,8 +2,8 @@ package backend.academy.linktracker.scrapper.client.github;
 
 import backend.academy.linktracker.scrapper.client.LinkParser;
 import backend.academy.linktracker.scrapper.client.UpdateClient;
+import backend.academy.linktracker.scrapper.model.UpdateInfo;
 import java.net.URI;
-import java.time.OffsetDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -20,8 +20,15 @@ public class GithubUpdateClient implements UpdateClient {
     }
 
     @Override
-    public OffsetDateTime getLastUpdate(URI uri) {
+    public UpdateInfo getLastUpdate(URI uri) {
         String[] repo = parser.parseGithub(uri);
-        return gitHubClient.getLastUpdate(repo[0], repo[1]);
+        var issue = gitHubClient.getLatestIssue(repo[0], repo[1]);
+        return new UpdateInfo(
+                issue.updatedAt() == null ? issue.createdAt() : issue.updatedAt(),
+                issue.title(),
+                issue.user().login(),
+                issue.createdAt(),
+                issue.body(),
+                UpdateInfo.SourceType.GITHUB);
     }
 }

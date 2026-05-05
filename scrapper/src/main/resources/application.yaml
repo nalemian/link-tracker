@@ -12,6 +12,9 @@ spring:
     hibernate:
       ddl-auto: none
     show-sql: true
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/master.xml
 
 app:
   access-type: SQL
@@ -24,3 +27,7 @@ app:
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+  scheduler:
+    interval-ms: 30000
+    batch-size: 100
+    threads: 4

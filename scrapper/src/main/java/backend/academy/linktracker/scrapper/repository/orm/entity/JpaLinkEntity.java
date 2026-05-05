@@ -7,8 +7,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@Getter
+@NoArgsConstructor
 @Entity
 @Table(name = "links")
 public class JpaLinkEntity {
@@ -23,22 +27,8 @@ public class JpaLinkEntity {
     @Column(name = "last_updated")
     private LocalDateTime lastUpdated;
 
-    public JpaLinkEntity() {}
-
     public JpaLinkEntity(String url, LocalDateTime lastUpdated) {
         this.url = url;
         this.lastUpdated = lastUpdated;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public LocalDateTime getLastUpdated() {
-        return lastUpdated;
     }
 }
