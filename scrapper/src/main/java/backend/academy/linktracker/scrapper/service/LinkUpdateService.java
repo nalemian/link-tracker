@@ -1,8 +1,8 @@
 package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.client.UpdateClient;
+import backend.academy.linktracker.scrapper.model.UpdateInfo;
 import java.net.URI;
-import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ public class LinkUpdateService {
 
     private final List<UpdateClient> clients;
 
-    public OffsetDateTime getLastUpdate(URI url) {
+    public UpdateInfo getUpdate(URI url) {
         return clients.stream()
                 .filter(client -> client.supports(url))
                 .findFirst()

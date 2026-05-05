@@ -7,9 +7,13 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "link_tag")
 @IdClass(LinkTagId.class)
@@ -28,12 +32,4 @@ public class JpaLinkTagEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tag_id", nullable = false)
     private JpaTagEntity tag;
-
-    public JpaLinkTagEntity() {}
-
-    public JpaLinkTagEntity(JpaChatEntity chat, JpaLinkEntity link, JpaTagEntity tag) {
-        this.chat = chat;
-        this.link = link;
-        this.tag = tag;
-    }
 }

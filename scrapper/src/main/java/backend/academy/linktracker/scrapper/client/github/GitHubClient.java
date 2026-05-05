@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.client.github;
 
-import java.time.OffsetDateTime;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -17,26 +16,26 @@ public class GitHubClient {
         this.restClient = restClient;
     }
 
-    public OffsetDateTime getLastUpdate(String owner, String repo) {
+    public GitHubResponse getLatestIssue(String owner, String repo) {
         try {
             var response = restClient
                     .get()
-                    .uri("/repos/{owner}/{repo}", owner, repo)
+                    .uri("/repos/{owner}/{repo}/issues?state=all&sort=updated&direction=desc", owner, repo)
                     .retrieve()
-                    .body(GitHubResponse.class);
+                    .body(GitHubResponse[].class);
 
-            if (response == null || response.updatedAt() == null) {
-                throw new RuntimeException("Invalid GitHub response");
+            if (response == null || response.length == 0) {
+                throw new RuntimeException("No updates found");
             }
-            return response.updatedAt();
+            return response[0];
         } catch (RestClientException e) {
             log.atError()
                     .addKeyValue("owner", owner)
                     .addKeyValue("repo", repo)
                     .addKeyValue("exception", e.getClass().getSimpleName())
-                    .log("Failed to use GitHub API");
+                    .log("Failed to get GitHub issues");
 
-            throw new RuntimeException("Failed to use GitHub API", e);
+            throw new RuntimeException("Failed to get GitHub issues", e);
         }
     }
 }

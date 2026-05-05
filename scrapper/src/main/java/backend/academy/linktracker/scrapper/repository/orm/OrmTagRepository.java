@@ -22,8 +22,7 @@ public class OrmTagRepository implements TagRepository {
         if (jpa.existsByName(name)) {
             throw new TagAlreadyExistsException(name);
         }
-        JpaTagEntity entity = new JpaTagEntity();
-        entity.setName(name);
+        JpaTagEntity entity = new JpaTagEntity(name);
         return jpa.save(entity).getId();
     }
 

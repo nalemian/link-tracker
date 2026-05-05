@@ -8,7 +8,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor
 @Getter
 @Entity
 @Table(name = "link_chat")
@@ -23,8 +25,6 @@ public class JpaLinkChatEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "link_id", nullable = false)
     private JpaLinkEntity link;
-
-    public JpaLinkChatEntity() {}
 
     public JpaLinkChatEntity(JpaChatEntity chat, JpaLinkEntity link) {
         this.chat = chat;
