@@ -28,6 +28,7 @@
         <module>ai-agent</module>
         <module>bot</module>
         <module>build-report-aggregate</module>
+        <module>integration-tests</module>
         <module>scrapper</module>
     </modules>
 
@@ -261,6 +262,9 @@
                     <version>${spotless-maven-plugin.version}</version>
                     <configuration>
                         <java>
+                            <excludes>
+                                <exclude>**/kafka/avro/*.java</exclude>
+                            </excludes>
                             <palantirJavaFormat>
                                 <version>${palantir-java-format.version}</version>
                                 <style>PALANTIR</style>
@@ -305,6 +309,9 @@
                         <printFailingErrors>true</printFailingErrors>
                         <linkXRef>false</linkXRef>
                         <outputDirectory>${project.reporting.outputDirectory}/pmd</outputDirectory>
+                        <excludes>
+                            <exclude>**/kafka/avro/*.java</exclude>
+                        </excludes>
                         <rulesets>
                             <ruleset>pmd.xml</ruleset>
                         </rulesets>

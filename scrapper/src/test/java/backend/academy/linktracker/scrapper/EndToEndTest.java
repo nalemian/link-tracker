@@ -44,6 +44,7 @@ class EndToEndTest {
             .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/scrapper")
             .withEnv("SPRING_DATASOURCE_USERNAME", "postgres")
             .withEnv("SPRING_DATASOURCE_PASSWORD", "postgres")
+            .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
             .withEnv("SPRING_LIQUIBASE_CHANGE_LOG", "classpath:db/changelog/master.xml")
             .withExposedPorts(8081)
             .dependsOn(postgres)
@@ -57,6 +58,7 @@ class EndToEndTest {
             .withEnv("SERVER_PORT", "8080")
             .withEnv("APP_CLIENTS_SCRAPPER_BASE_URL", "http://scrapper:8081")
             .withEnv("APP_TELEGRAM_TOKEN", "test-token")
+            .withEnv("SPRING_KAFKA_LISTENER_AUTO_STARTUP", "false")
             .withExposedPorts(8080)
             .waitingFor(Wait.forHttp("/actuator/health").forPort(8080).withStartupTimeout(Duration.ofSeconds(60)));
 

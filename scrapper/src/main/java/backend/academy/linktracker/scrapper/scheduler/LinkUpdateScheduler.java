@@ -4,9 +4,9 @@ import backend.academy.linktracker.scrapper.api.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.configuration.properties.SchedulerProperties;
 import backend.academy.linktracker.scrapper.model.FailedLink;
 import backend.academy.linktracker.scrapper.model.TrackedLink;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.Formatter;
 import backend.academy.linktracker.scrapper.service.LinkCheckSchedulerService;
+import backend.academy.linktracker.scrapper.service.LinkNotificationService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
 import backend.academy.linktracker.scrapper.service.UpdateSender;
 import java.time.OffsetDateTime;
@@ -27,11 +27,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@ConditionalOnProperty(value = "spring.task.scheduling.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(value = "spring.task.scheduling.enabled", havingValue = "true")
 public class LinkUpdateScheduler {
-    private final LinkRepository linkRepository;
     private final UpdateSender updateSender;
     private final LinkUpdateService linkUpdateService;
+    private final LinkNotificationService linkNotificationService;
     private final SchedulerProperties schedulerProperties;
     private final LinkCheckSchedulerService schedulerService;
     private final ExecutorService executor;
@@ -73,14 +73,12 @@ public class LinkUpdateScheduler {
             var updateInfo = linkUpdateService.getUpdate(link.url());
             OffsetDateTime actualLastUpdated = updateInfo.updatedAt();
             if (link.lastUpdatedAt() == null) {
-                linkRepository.updateLastUpdated(null, link.url(), actualLastUpdated);
+                linkNotificationService.markChecked(link, actualLastUpdated);
                 return;
             }
             if (actualLastUpdated.isAfter(link.lastUpdatedAt())) {
-                linkRepository.updateLastUpdated(null, link.url(), actualLastUpdated);
                 String message = formatter.format(updateInfo);
-                LinkUpdate update = new LinkUpdate(link.id(), link.url(), message, link.chatIds());
-                updateSender.send(update);
+                linkNotificationService.saveUpdateAndNotification(link, actualLastUpdated, message);
 
                 log.atInfo()
                         .addKeyValue("link_id", link.id())

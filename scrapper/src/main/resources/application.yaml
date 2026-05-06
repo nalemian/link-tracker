@@ -13,8 +13,17 @@ spring:
       ddl-auto: none
     show-sql: true
   liquibase:
-    enabled: true
+    enabled: false
     change-log: classpath:db/changelog/master.xml
+  kafka:
+    bootstrap-servers: kafka1:19092,kafka2:19093,kafka3:19094
+    producer:
+      acks: all
+      retries: 3
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
 
 app:
   access-type: SQL
@@ -31,3 +40,16 @@ app:
     interval-ms: 30000
     batch-size: 100
     threads: 4
+  message-transport: kafka
+  kafka:
+      topic: link-updates
+      avro-topic: link-updates-avro
+      partitions: 3
+      replicas: 3
+      use-avro: false
+      schema-registry-url: http://schema-registry:8085
+      outbox:
+        enabled: true
+        batch-size: 50
+        poll-interval-ms: 1000
+        publish-timeout-ms: 5000

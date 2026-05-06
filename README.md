@@ -51,4 +51,12 @@ docker build -t linktracker-bot:latest ./bot
 
 Эта команда автоматически запустит контейнеры Bot и Scrapper, выполнит все тесты и остановит контейнеры.
 
+## Kafka
+
+Интеграцию Scrapper -> Kafka -> Bot проверяет ScrapperKafkaBotIntegrationTest. Его можно запустить командой ./mvnw -pl integration-tests -am test.
+
+Реализовано асинхронное взаимодействие между Scrapper и Bot с использованием Apache Kafka. Используются топики link-updates (JSON) и link-updates-avro (Avro), а также link-updates.DLQ и link-updates-avro.DLQ для сообщений, не прошедших обработку. Настройки топика: 3 партиции для параллельной обработки и 3 реплики для отказоустойчивости.
+
+Для проверки Kafka используются интеграционные тесты: KafkaUpdateSenderTest и AvroKafkaUpdateSenderTest проверяют отправку сообщений из Scrapper в Kafka, OutboxUpdateSenderTest проверяет сохранение события в outbox и последующую публикацию в Kafka, LinkUpdateKafkaListenerTest и AvroLinkUpdateKafkaListenerTest проверяют обработку сообщений на стороне Bot. Их можно запустить командой ./mvnw verify.
+
 Полезную для разработки проекта информацию вы можете найти в файле [HELP.md](./HELP.md).
