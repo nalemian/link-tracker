@@ -2,6 +2,11 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/master.xml
+  kafka:
+    bootstrap-servers: ""
+    admin:
+      auto-create: false
+      fail-fast: false
 
   task:
     scheduling:
@@ -13,3 +18,15 @@ app:
     bot-base-url: http://localhost:8080
     github-base-url: http://localhost:9999
     stackoverflow-base-url: http://localhost:9999
+  kafka:
+    topic: link-updates
+    avro-topic: link-updates-avro
+    partitions: 1
+    replicas: 1
+    use-avro: false
+    schema-registry-url: mock://scrapper-test
+    outbox:
+      enabled: true
+      batch-size: 10
+      poll-interval-ms: 250
+      publish-timeout-ms: 5000

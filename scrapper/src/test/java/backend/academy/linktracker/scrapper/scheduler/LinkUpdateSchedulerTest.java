@@ -17,6 +17,7 @@ import backend.academy.linktracker.scrapper.model.UpdateInfo;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.service.Formatter;
 import backend.academy.linktracker.scrapper.service.LinkCheckSchedulerService;
+import backend.academy.linktracker.scrapper.service.LinkNotificationService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
 import backend.academy.linktracker.scrapper.service.UpdateSender;
 import java.net.URI;
@@ -37,6 +38,7 @@ class LinkUpdateSchedulerTest {
     private Formatter formatter;
     private LinkRepository repo;
     private LinkUpdateService updateService;
+    private LinkNotificationService notificationService;
     private UpdateSender updateSender;
     private LinkCheckSchedulerService schedulerService;
     private SchedulerProperties properties;
@@ -48,6 +50,7 @@ class LinkUpdateSchedulerTest {
         repo = mock(LinkRepository.class);
         updateService = mock(LinkUpdateService.class);
         updateSender = mock(UpdateSender.class);
+        notificationService = new LinkNotificationService(repo, updateSender);
         schedulerService = mock(LinkCheckSchedulerService.class);
         properties = new SchedulerProperties();
     }
@@ -68,7 +71,7 @@ class LinkUpdateSchedulerTest {
         executor = Executors.newSingleThreadExecutor();
         properties.setBatchSize(100);
         LinkUpdateScheduler scheduler = new LinkUpdateScheduler(
-                repo, updateSender, updateService, properties, schedulerService, executor, formatter);
+                updateSender, updateService, notificationService, properties, schedulerService, executor, formatter);
         var now = OffsetDateTime.now();
         var updatedLink =
                 new TrackedLink(1L, URI.create("https://github.com/test/repo1"), now.minusHours(1), List.of(1L));
@@ -101,7 +104,7 @@ class LinkUpdateSchedulerTest {
         executor = Executors.newSingleThreadExecutor();
         properties.setBatchSize(100);
         LinkUpdateScheduler scheduler = new LinkUpdateScheduler(
-                repo, updateSender, updateService, properties, schedulerService, executor, formatter);
+                updateSender, updateService, notificationService, properties, schedulerService, executor, formatter);
         var link = new TrackedLink(
                 1L,
                 URI.create("https://github.com/test/repo"),
@@ -123,7 +126,7 @@ class LinkUpdateSchedulerTest {
         properties.setBatchSize(2);
 
         LinkUpdateScheduler scheduler = new LinkUpdateScheduler(
-                repo, updateSender, updateService, properties, schedulerService, executor, formatter);
+                updateSender, updateService, notificationService, properties, schedulerService, executor, formatter);
         var now = OffsetDateTime.now();
         var goodLink = new TrackedLink(1L, URI.create("https://github.com/good"), now.minusHours(1), List.of(1L));
         var badLink = new TrackedLink(2L, URI.create("https://github.com/bad"), now.minusHours(1), List.of(2L));
@@ -144,7 +147,7 @@ class LinkUpdateSchedulerTest {
         executor = Executors.newSingleThreadExecutor();
         properties.setBatchSize(1);
         LinkUpdateScheduler scheduler = new LinkUpdateScheduler(
-                repo, updateSender, updateService, properties, schedulerService, executor, formatter);
+                updateSender, updateService, notificationService, properties, schedulerService, executor, formatter);
         var now = OffsetDateTime.now();
         var link1 = new TrackedLink(1L, URI.create("https://github.com/1"), now.minusHours(1), List.of(1L));
         var link2 = new TrackedLink(2L, URI.create("https://github.com/2"), now.minusHours(1), List.of(2L));

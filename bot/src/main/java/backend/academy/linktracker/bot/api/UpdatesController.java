@@ -35,7 +35,11 @@ public class UpdatesController {
                 .log("Received link update");
 
         for (Long chatId : update.getTgChatIds()) {
-            messageSender.send(chatId, update.getDescription() + "\n" + update.getUrl());
+            String text = update.getDescription();
+            if (update.getUrl() != null) {
+                text += "\n" + update.getUrl();
+            }
+            messageSender.send(chatId, text);
         }
         return ResponseEntity.ok().build();
     }

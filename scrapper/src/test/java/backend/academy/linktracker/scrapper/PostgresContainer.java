@@ -38,7 +38,7 @@ public abstract class PostgresContainer {
     @BeforeEach
     void cleanDb() {
         jdbcTemplate.execute("""
-        TRUNCATE TABLE link_tag, link_chat, tags, links, chats
+        TRUNCATE TABLE link_tag, link_chat, tags, links, chats, outbox_events
         RESTART IDENTITY CASCADE
     """);
     }

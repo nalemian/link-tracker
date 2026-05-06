@@ -13,6 +13,7 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .flattened-pom.xml
+.m2/
 
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -54,3 +55,6 @@ build/
 
 ### Environment variables ###
 .env
+
+**/generated-sources/
+**/avro/**/*.java

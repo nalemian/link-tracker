@@ -8,3 +8,20 @@ app:
   clients:
     scrapper:
       base-url: http://localhost:${wiremock.server.port}
+  kafka:
+    topic: link-updates
+    avro-topic: link-updates-avro
+    use-avro: false
+    schema-registry-url: mock://bot-test
+    retry:
+      attempts: 3
+      delay-ms: 100
+
+spring:
+  kafka:
+    bootstrap-servers: ""
+    admin:
+      auto-create: false
+      fail-fast: false
+    listener:
+      auto-startup: false
