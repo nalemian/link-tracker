@@ -7,6 +7,9 @@ spring:
     admin:
       auto-create: false
       fail-fast: false
+  data:
+    redis:
+      timeout: 2s
 
   task:
     scheduling:
@@ -30,3 +33,10 @@ app:
       batch-size: 10
       poll-interval-ms: 250
       publish-timeout-ms: 5000
+  valkey:
+    cache:
+      enabled: true
+      ttl: 2s
+      client-side:
+        enabled: true
+        max-size: 100

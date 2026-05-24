@@ -40,7 +40,7 @@ public class HttpScrapperClient implements ScrapperClient {
         try {
             restClient
                     .post()
-                    .uri("/links")
+                    .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .body(new AddLinkRequest(link, tags))
                     .retrieve()
@@ -61,7 +61,7 @@ public class HttpScrapperClient implements ScrapperClient {
         try {
             restClient
                     .method(HttpMethod.DELETE)
-                    .uri("/links")
+                    .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .body(new RemoveLinkRequest(link))
                     .retrieve()
@@ -83,7 +83,7 @@ public class HttpScrapperClient implements ScrapperClient {
         try {
             var response = restClient
                     .get()
-                    .uri("/links")
+                    .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .retrieve()
                     .body(ListLinksResponse.class);

@@ -2,7 +2,7 @@ package backend.academy.linktracker.scrapper.service.outbox;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import backend.academy.linktracker.scrapper.PostgresContainer;
+import backend.academy.linktracker.scrapper.IntegrationTestContainers;
 import backend.academy.linktracker.scrapper.TestcontainersConfiguration;
 import backend.academy.linktracker.scrapper.api.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.service.UpdateSender;
@@ -28,7 +28,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
-class OutboxUpdateSenderTest extends PostgresContainer {
+class OutboxUpdateSenderTest extends IntegrationTestContainers {
 
     @Autowired
     private UpdateSender updateSender;

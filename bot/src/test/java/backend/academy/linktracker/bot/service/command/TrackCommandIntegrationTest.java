@@ -35,10 +35,10 @@ class TrackCommandIntegrationTest extends TestTelegramMethods implements WithAss
         stubUpdate("trackLink", 2, 100, "https://github.com/user/repo");
         awaitMessages(2);
         getDecodedMessage();
-        stubFor(post(urlEqualTo("/links")).willReturn(aResponse().withStatus(200)));
+        stubFor(post(urlEqualTo("/list")).willReturn(aResponse().withStatus(200)));
         stubUpdate("trackTag", 3, 100, "-");
         awaitMessages(3);
-        verify(postRequestedFor(urlEqualTo("/links")));
+        verify(postRequestedFor(urlEqualTo("/list")));
         var decoded = getDecodedMessage();
         assertThat(decoded).contains("Ссылка добавлена.");
     }
@@ -72,7 +72,7 @@ class TrackCommandIntegrationTest extends TestTelegramMethods implements WithAss
         stubUpdate("trackLink3", 2, 100, "https://github.com/user/repo");
         awaitMessages(2);
         getDecodedMessage();
-        stubFor(post(urlEqualTo("/links")).willReturn(aResponse().withStatus(409)));
+        stubFor(post(urlEqualTo("/list")).willReturn(aResponse().withStatus(409)));
         stubUpdate("trackTag3", 3, 100, "-");
         awaitMessages(3);
         var decoded = getDecodedMessage();

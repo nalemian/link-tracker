@@ -31,7 +31,7 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
         stubUpdate("start", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
-        stubFor(get(urlEqualTo("/links"))
+        stubFor(get(urlEqualTo("/list"))
                 .withHeader("Tg-Chat-Id", equalTo("100"))
                 .willReturn(aResponse()
                         .withStatus(200)
@@ -57,7 +57,7 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
         stubUpdate("start2", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
-        stubFor(get(urlEqualTo("/links"))
+        stubFor(get(urlEqualTo("/list"))
                 .withHeader("Tg-Chat-Id", equalTo("100"))
                 .willReturn(aResponse()
                         .withStatus(200)
@@ -82,7 +82,7 @@ class ListCommandIntegrationTest extends TestTelegramMethods implements WithAsse
         stubUpdate("start", 1, 100, "/start");
         awaitMessages(1);
         getDecodedMessage();
-        stubFor(get(urlEqualTo("/links"))
+        stubFor(get(urlEqualTo("/list"))
                 .withHeader("Tg-Chat-Id", equalTo("100"))
                 .willReturn(aResponse()
                         .withHeader("Content-Type", "application/json")
