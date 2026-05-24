@@ -10,10 +10,13 @@ import org.springframework.stereotype.Service;
 public class UpdateProcessingService {
     private final UpdateFilter updateFilter;
     private final Summarizer summarizer;
+    private final PrioritizationService prioritizationService;
 
-    public UpdateProcessingService(UpdateFilter updateFilter, Summarizer summarizer) {
+    public UpdateProcessingService(
+            UpdateFilter updateFilter, Summarizer summarizer, PrioritizationService prioritizationService) {
         this.updateFilter = updateFilter;
         this.summarizer = summarizer;
+        this.prioritizationService = prioritizationService;
     }
 
     public Optional<ProcessedLinkUpdate> process(RawLinkUpdate update) {
@@ -21,6 +24,7 @@ public class UpdateProcessingService {
             return Optional.empty();
         }
         String description = summarizer.summarize(update.getDescription());
-        return Optional.of(new ProcessedLinkUpdate(update.getId(), description, update.getTgChatIds(), Priority.HIGH));
+        Priority priority = prioritizationService.prioritize(description);
+        return Optional.of(new ProcessedLinkUpdate(update.getId(), description, update.getTgChatIds(), priority));
     }
 }
