@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import backend.academy.linktracker.scrapper.service.cache.LinkListCache;
 import backend.academy.linktracker.scrapper.service.exception.ChatAlreadyExistsException;
 import backend.academy.linktracker.scrapper.service.exception.ChatNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ public class ChatService {
 
     private final ChatRepository chatRepository;
     private final LinkRepository linkRepository;
+    private final LinkListCache linkListCache;
 
     public void registerChat(Long chatId) {
         if (chatRepository.exists(chatId)) {
@@ -34,6 +36,7 @@ public class ChatService {
         }
         chatRepository.remove(chatId);
         linkRepository.removeAll(chatId);
+        linkListCache.invalidate(chatId);
         log.atInfo().addKeyValue("chat_id", chatId).log("Chat deleted");
     }
 }

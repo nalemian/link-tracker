@@ -24,6 +24,14 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       properties:
         spring.json.add.type.headers: false
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${VALKEY_PASSWORD}
+      timeout: 2s
+      repositories:
+        enabled: false
 
 app:
   access-type: SQL
@@ -53,3 +61,10 @@ app:
         batch-size: 50
         poll-interval-ms: 1000
         publish-timeout-ms: 5000
+  valkey:
+    cache:
+      enabled: true
+      ttl: 10m
+      client-side:
+        enabled: true
+        max-size: 1000

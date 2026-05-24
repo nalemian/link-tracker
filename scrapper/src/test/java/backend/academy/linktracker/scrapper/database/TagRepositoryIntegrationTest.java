@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import backend.academy.linktracker.scrapper.PostgresContainer;
+import backend.academy.linktracker.scrapper.IntegrationTestContainers;
 import backend.academy.linktracker.scrapper.repository.TagRepository;
 import backend.academy.linktracker.scrapper.service.exception.TagAlreadyExistsException;
 import backend.academy.linktracker.scrapper.service.exception.TagNotFoundException;
@@ -18,7 +18,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest
 @Testcontainers
 @ActiveProfiles("test")
-public class TagRepositoryIntegrationTest extends PostgresContainer {
+public class TagRepositoryIntegrationTest extends IntegrationTestContainers {
 
     @Autowired
     private TagRepository tagRepository;

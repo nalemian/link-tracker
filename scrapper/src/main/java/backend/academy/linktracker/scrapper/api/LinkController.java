@@ -4,7 +4,7 @@ import backend.academy.linktracker.scrapper.api.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.api.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.api.dto.ListLinksResponse;
 import backend.academy.linktracker.scrapper.api.dto.RemoveLinkRequest;
-import backend.academy.linktracker.scrapper.service.LinkService;
+import backend.academy.linktracker.scrapper.service.LinkResponseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,28 +21,17 @@ import org.springframework.web.bind.annotation.RestController;
  * REST-контроллер для управления отслеживаемыми ссылками.
  */
 @RestController
-@RequestMapping("/links")
+@RequestMapping("/list")
 @Slf4j
 @RequiredArgsConstructor
 public class LinkController {
 
-    private final LinkService linkService;
+    private final LinkResponseService linkResponseService;
 
     @GetMapping
     public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
         log.atInfo().addKeyValue("chat_id", chatId).log("Received get links request");
-        var linkEntities = linkService.showLinks(chatId);
-        var responseLinks = linkEntities.stream()
-                .map(entity -> LinkResponse.builder()
-                        .id(entity.id())
-                        .url(entity.link())
-                        .tags(entity.tags())
-                        .build())
-                .toList();
-        return ResponseEntity.ok(ListLinksResponse.builder()
-                .links(responseLinks)
-                .size(responseLinks.size())
-                .build());
+        return ResponseEntity.ok(linkResponseService.getLinks(chatId));
     }
 
     @PostMapping
@@ -53,13 +42,7 @@ public class LinkController {
                 .addKeyValue("link", request.getLink())
                 .log("Received add link request");
 
-        var linkEntity = linkService.addLink(chatId, request.getLink(), request.getTags());
-
-        return ResponseEntity.ok(LinkResponse.builder()
-                .id(linkEntity.id())
-                .url(linkEntity.link())
-                .tags(linkEntity.tags())
-                .build());
+        return ResponseEntity.ok(linkResponseService.addLink(chatId, request.getLink(), request.getTags()));
     }
 
     @DeleteMapping
@@ -70,12 +53,6 @@ public class LinkController {
                 .addKeyValue("link", request.getLink())
                 .log("Received remove link request");
 
-        var linkEntity = linkService.removeLink(chatId, request.getLink());
-
-        return ResponseEntity.ok(LinkResponse.builder()
-                .id(linkEntity.id())
-                .url(linkEntity.link())
-                .tags(linkEntity.tags())
-                .build());
+        return ResponseEntity.ok(linkResponseService.removeLink(chatId, request.getLink()));
     }
 }

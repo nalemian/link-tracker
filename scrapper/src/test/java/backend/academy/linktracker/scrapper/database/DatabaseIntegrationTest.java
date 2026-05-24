@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import backend.academy.linktracker.scrapper.PostgresContainer;
+import backend.academy.linktracker.scrapper.IntegrationTestContainers;
 import backend.academy.linktracker.scrapper.model.LinkEntity;
 import backend.academy.linktracker.scrapper.service.ChatService;
 import backend.academy.linktracker.scrapper.service.LinkService;
@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @ActiveProfiles("test")
 @Testcontainers
 @SpringBootTest
-public class DatabaseIntegrationTest extends PostgresContainer {
+public class DatabaseIntegrationTest extends IntegrationTestContainers {
 
     @Autowired
     ChatService chatService;
