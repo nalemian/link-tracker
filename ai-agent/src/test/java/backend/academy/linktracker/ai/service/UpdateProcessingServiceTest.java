@@ -3,6 +3,7 @@ package backend.academy.linktracker.ai.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import backend.academy.linktracker.ai.configuration.properties.AiAgentProperties;
+import backend.academy.linktracker.ai.dto.Priority;
 import backend.academy.linktracker.ai.dto.RawLinkUpdate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,9 +18,15 @@ class UpdateProcessingServiceTest {
                 new AiAgentProperties.Kafka(
                         "link.raw-updates", "link.processed-updates", "link.raw-updates.DLQ", 1, (short) 1),
                 new AiAgentProperties.Filtering(List.of("spam", "ads", "promo"), List.of("test-user"), 20),
-                new AiAgentProperties.Summarization(50, "stub", null));
-        processingService =
-                new UpdateProcessingService(new UpdateFilter(properties), new TruncatingSummarizer(properties));
+                new AiAgentProperties.Summarization(50, "stub", null),
+                new AiAgentProperties.Prioritization(
+                        List.of("critical", "urgent", "breaking", "security"),
+                        List.of("minor", "typo", "chore", "docs")),
+                new AiAgentProperties.Grouping(30000));
+        processingService = new UpdateProcessingService(
+                new UpdateFilter(properties),
+                new TruncatingSummarizer(properties),
+                new PrioritizationService(properties));
     }
 
     @Test
@@ -47,7 +54,7 @@ class UpdateProcessingServiceTest {
             assertThat(processed.id()).isEqualTo(1L);
             assertThat(processed.description()).isEqualTo(update.getDescription());
             assertThat(processed.tgChatIds()).containsExactly(111L, 222L);
-            assertThat(processed.priority().name()).isEqualTo("HIGH");
+            assertThat(processed.priority().name()).isEqualTo("MEDIUM");
         });
     }
 
@@ -69,6 +76,16 @@ class UpdateProcessingServiceTest {
         assertThat(processingService.process(update))
                 .hasValueSatisfying(
                         processed -> assertThat(processed.description()).isEqualTo(text));
+    }
+
+    @Test
+    void shouldPrioritizeTextBeforeSummarization() {
+        String text = "A".repeat(50) + " critical security update";
+        RawLinkUpdate update = update(text, "author");
+        assertThat(processingService.process(update)).hasValueSatisfying(processed -> {
+            assertThat(processed.description()).doesNotContain("critical");
+            assertThat(processed.priority()).isEqualTo(Priority.HIGH);
+        });
     }
 
     private RawLinkUpdate update(String description, String author) {

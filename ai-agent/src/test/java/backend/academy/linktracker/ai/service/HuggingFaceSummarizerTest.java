@@ -74,6 +74,8 @@ class HuggingFaceSummarizerTest {
                         50,
                         "huggingface",
                         new AiAgentProperties.HuggingFace(
-                                "https://router.huggingface.test", "test-token", "test-model", 120, 0.1)));
+                                "https://router.huggingface.test", "test-token", "test-model", 120, 0.2)),
+                new AiAgentProperties.Prioritization(List.of(), List.of()),
+                new AiAgentProperties.Grouping(30000));
     }
 }

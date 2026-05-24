@@ -24,7 +24,7 @@ public class UpdateProcessingService {
             return Optional.empty();
         }
         String description = summarizer.summarize(update.getDescription());
-        Priority priority = prioritizationService.prioritize(description);
+        Priority priority = prioritizationService.prioritize(update.getDescription());
         return Optional.of(new ProcessedLinkUpdate(update.getId(), description, update.getTgChatIds(), priority));
     }
 }
