@@ -50,7 +50,7 @@ app:
     threads: 4
   message-transport: http
   kafka:
-      topic: link-updates
+      topic: link.raw-updates
       avro-topic: link-updates-avro
       partitions: 3
       replicas: 3

@@ -94,7 +94,11 @@ class ScrapperKafkaBotIntegrationTest {
                                             Map.entry("app.kafka.partitions", "1"),
                                             Map.entry("app.kafka.replicas", "1"),
                                             Map.entry("app.kafka.use-avro", "false"),
-                                            Map.entry("app.kafka.outbox.enabled", "true"))));
+                                            Map.entry("app.kafka.outbox.enabled", "true"),
+                                            Map.entry("app.valkey.cache.enabled", "false"),
+                                            Map.entry("app.valkey.cache.ttl", "2s"),
+                                            Map.entry("app.valkey.cache.client-side.enabled", "false"),
+                                            Map.entry("app.valkey.cache.client-side.max-size", "100"))));
                 })
                 .run();
     }

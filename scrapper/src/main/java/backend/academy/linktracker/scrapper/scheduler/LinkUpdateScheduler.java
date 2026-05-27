@@ -78,7 +78,8 @@ public class LinkUpdateScheduler {
             }
             if (actualLastUpdated.isAfter(link.lastUpdatedAt())) {
                 String message = formatter.format(updateInfo);
-                linkNotificationService.saveUpdateAndNotification(link, actualLastUpdated, message);
+                linkNotificationService.saveUpdateAndNotification(
+                        link, actualLastUpdated, message, updateInfo.username());
 
                 log.atInfo()
                         .addKeyValue("link_id", link.id())

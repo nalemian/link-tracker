@@ -35,7 +35,7 @@ services:
     build: ./bot
     container_name: bot
     depends_on:
-      - scrapper
+      - ai-agent
       - kafka1
       - kafka2
       - kafka3
@@ -44,8 +44,28 @@ services:
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:19092,kafka2:19093,kafka3:19094
       APP_CLIENTS_SCRAPPER_BASE_URL: http://scrapper:8081
+      APP_KAFKA_TOPIC: link.processed-updates
     ports:
       - "8080:8080"
+    networks:
+      - backend
+
+  ai-agent:
+    build: ./ai-agent
+    container_name: ai-agent
+    depends_on:
+      - scrapper
+      - kafka1
+      - kafka2
+      - kafka3
+    env_file:
+      - .env
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:19092,kafka2:19093,kafka3:19094
+      AI_AGENT_KAFKA_RAW_TOPIC: link.raw-updates
+      AI_AGENT_KAFKA_PROCESSED_TOPIC: link.processed-updates
+    ports:
+      - "8082:8082"
     networks:
       - backend
 
@@ -63,6 +83,8 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:19092,kafka2:19093,kafka3:19094
+      APP_MESSAGE_TRANSPORT: kafka
+      APP_KAFKA_TOPIC: link.raw-updates
       SPRING_DATA_REDIS_CLUSTER_NODES: valkey-node-0:6379,valkey-node-1:6379,valkey-node-2:6379
       SPRING_DATA_REDIS_PASSWORD: ${VALKEY_PASSWORD}
       APP_VALKEY_CACHE_ENABLED: ${APP_VALKEY_CACHE_ENABLED:-true}

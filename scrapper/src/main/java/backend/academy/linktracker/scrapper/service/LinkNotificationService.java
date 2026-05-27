@@ -20,8 +20,9 @@ public class LinkNotificationService {
     }
 
     @Transactional
-    public void saveUpdateAndNotification(TrackedLink link, OffsetDateTime actualLastUpdated, String message) {
+    public void saveUpdateAndNotification(
+            TrackedLink link, OffsetDateTime actualLastUpdated, String message, String author) {
         linkRepository.updateLastUpdated(null, link.url(), actualLastUpdated);
-        updateSender.send(new LinkUpdate(link.id(), link.url(), message, link.chatIds()));
+        updateSender.send(new LinkUpdate(link.id(), link.url(), message, link.chatIds(), author));
     }
 }
