@@ -4,3 +4,45 @@ server:
 spring:
   application:
     name: ai-agent
+  kafka:
+    bootstrap-servers: kafka1:19092,kafka2:19093,kafka3:19094
+    consumer:
+      group-id: ai-agent-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: backend.academy.linktracker.ai.dto.RawLinkUpdate
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+ai-agent:
+  kafka:
+    raw-topic: link.raw-updates
+    processed-topic: link.processed-updates
+    dlq-topic: link.raw-updates.DLQ
+    partitions: 3
+    replicas: 3
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+    excluded-authors:
+      - bot-user
+    min-length: 20
+  summarization:
+    threshold: 500
+    mode: huggingface
+    hugging-face:
+      base-url: https://router.huggingface.co
+      token: ${HUGGINGFACE_TOKEN:}
+      model: google/gemma-4-31B-it
+      max-tokens: 150
+      temperature: 0.2

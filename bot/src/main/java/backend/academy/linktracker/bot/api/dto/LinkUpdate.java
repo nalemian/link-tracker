@@ -2,7 +2,6 @@ package backend.academy.linktracker.bot.api.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,7 +12,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class LinkUpdate {
     private Long id;
     private String url;
@@ -21,4 +19,18 @@ public class LinkUpdate {
 
     @NotEmpty
     private List<Long> tgChatIds;
+
+    private String priority;
+
+    public LinkUpdate(Long id, String url, String description, List<Long> tgChatIds) {
+        this(id, url, description, tgChatIds, null);
+    }
+
+    public LinkUpdate(Long id, String url, String description, List<Long> tgChatIds, String priority) {
+        this.id = id;
+        this.url = url;
+        this.description = description;
+        this.tgChatIds = tgChatIds;
+        this.priority = priority;
+    }
 }
