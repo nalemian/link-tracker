@@ -8,6 +8,7 @@ import backend.academy.linktracker.bot.client.exception.ChatNotFoundException;
 import backend.academy.linktracker.bot.client.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.bot.client.exception.LinkNotFoundException;
 import backend.academy.linktracker.bot.client.exception.ScrapperClientException;
+import backend.academy.linktracker.commons.configuration.ReliableHttpExecutor;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,29 +23,37 @@ import org.springframework.web.client.RestClientResponseException;
 @Component
 @RequiredArgsConstructor
 public class HttpScrapperClient implements ScrapperClient {
+    private static final String NAME = "scrapper";
 
     private final RestClient restClient;
+    private final ReliableHttpExecutor httpExecutor;
 
     @Override
     public void registerChat(Long chatId) {
-        restClient.post().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
+        httpExecutor.execute(
+                NAME,
+                () -> restClient.post().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity());
     }
 
     @Override
     public void deleteChat(Long chatId) {
-        restClient.delete().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
+        httpExecutor.execute(NAME, () -> restClient
+                .delete()
+                .uri("/tg-chat/{id}", chatId)
+                .retrieve()
+                .toBodilessEntity());
     }
 
     @Override
     public void addLink(Long chatId, URI link, List<String> tags) {
         try {
-            restClient
+            httpExecutor.execute(NAME, () -> restClient
                     .post()
                     .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .body(new AddLinkRequest(link, tags))
                     .retrieve()
-                    .toBodilessEntity();
+                    .toBodilessEntity());
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 409) {
                 throw new LinkAlreadyTrackedException();
@@ -59,13 +68,13 @@ public class HttpScrapperClient implements ScrapperClient {
     @Override
     public void removeLink(Long chatId, URI link) {
         try {
-            restClient
+            httpExecutor.execute(NAME, () -> restClient
                     .method(HttpMethod.DELETE)
                     .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .body(new RemoveLinkRequest(link))
                     .retrieve()
-                    .toBodilessEntity();
+                    .toBodilessEntity());
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 404) {
                 String body = e.getResponseBodyAsString();
@@ -81,12 +90,12 @@ public class HttpScrapperClient implements ScrapperClient {
     @Override
     public List<LinkResponse> getLinks(Long chatId) {
         try {
-            var response = restClient
+            var response = httpExecutor.execute(NAME, () -> restClient
                     .get()
                     .uri("/list")
                     .header("Tg-Chat-Id", chatId.toString())
                     .retrieve()
-                    .body(ListLinksResponse.class);
+                    .body(ListLinksResponse.class));
 
             if (response == null || response.links() == null || response.links().isEmpty()) {
                 return List.of();

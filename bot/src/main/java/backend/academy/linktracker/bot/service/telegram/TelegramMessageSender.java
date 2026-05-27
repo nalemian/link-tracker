@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.service.telegram;
 
 import backend.academy.linktracker.bot.service.MessageSender;
+import backend.academy.linktracker.commons.configuration.ReliableHttpExecutor;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +16,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Slf4j
 public class TelegramMessageSender implements MessageSender {
+    private static final String NAME = "telegram";
+
     private final TelegramBot bot;
+    private final ReliableHttpExecutor httpExecutor;
 
     @Override
     public void send(Long chatId, String text) {
@@ -32,7 +36,7 @@ public class TelegramMessageSender implements MessageSender {
         }
 
         try {
-            bot.execute(new SendMessage(chatId.toString(), text));
+            httpExecutor.execute(NAME, () -> bot.execute(new SendMessage(chatId.toString(), text)));
         } catch (Exception e) {
             log.atError()
                     .addKeyValue("chat_id", chatId)

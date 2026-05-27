@@ -25,7 +25,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.message-transport=kafka")
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
 class OutboxUpdateSenderTest extends IntegrationTestContainers {
