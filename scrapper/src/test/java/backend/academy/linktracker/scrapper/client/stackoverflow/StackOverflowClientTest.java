@@ -5,7 +5,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import backend.academy.linktracker.scrapper.TestReliabilitySupport;
 import com.github.tomakehurst.wiremock.WireMockServer;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -35,7 +37,8 @@ class StackOverflowClientTest {
                     """)));
 
         RestClient restClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
-        StackOverflowClient client = new StackOverflowClient(restClient);
+        StackOverflowClient client =
+                new StackOverflowClient(restClient, TestReliabilitySupport.httpExecutor(Duration.ZERO, 1));
         var result = client.getLatestAnswer(123);
         assertThat(result.body()).isEqualTo("Test answer");
         wireMock.stop();

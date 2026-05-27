@@ -28,6 +28,7 @@
         <module>ai-agent</module>
         <module>bot</module>
         <module>build-report-aggregate</module>
+        <module>commons</module>
         <module>integration-tests</module>
         <module>scrapper</module>
     </modules>

@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.kafka.annotation.EnableKafka;
 
-@SpringBootApplication
-@ConfigurationPropertiesScan
+@SpringBootApplication(scanBasePackages = {"backend.academy.linktracker.bot", "backend.academy.linktracker.commons"})
+@ConfigurationPropertiesScan(basePackages = {"backend.academy.linktracker.bot", "backend.academy.linktracker.commons"})
 @Slf4j
 @EnableKafka
 public class BotApplication {

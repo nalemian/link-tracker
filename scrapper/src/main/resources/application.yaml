@@ -48,7 +48,7 @@ app:
     interval-ms: 30000
     batch-size: 100
     threads: 4
-  message-transport: kafka
+  message-transport: http
   kafka:
       topic: link-updates
       avro-topic: link-updates-avro
@@ -68,3 +68,25 @@ app:
       client-side:
         enabled: true
         max-size: 1000
+  reliability:
+    http:
+      timeout: 2s
+    retry:
+      attempts: 3
+      delay: 500ms
+      backoff-strategy: CONSTANT
+      exponential-multiplier: 2.0
+      retryable-statuses:
+        - INTERNAL_SERVER_ERROR
+        - BAD_GATEWAY
+        - SERVICE_UNAVAILABLE
+        - GATEWAY_TIMEOUT
+    circuit-breaker:
+      sliding-window-size: 10
+      minimum-number-of-calls: 5
+      failure-rate-threshold: 100
+      permitted-calls-in-half-open-state: 5
+      wait-duration-in-open-state: 1s
+    rate-limit:
+      limit-for-period: 60
+      limit-refresh-period: 1m
