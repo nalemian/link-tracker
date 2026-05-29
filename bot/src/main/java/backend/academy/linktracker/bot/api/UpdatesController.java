@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.api;
 
 import backend.academy.linktracker.bot.api.dto.LinkUpdate;
+import backend.academy.linktracker.bot.metrics.BotMetrics;
 import backend.academy.linktracker.bot.service.MessageSender;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UpdatesController {
 
     private final MessageSender messageSender;
+    private final BotMetrics metrics;
 
     /**
      * Обрабатывает уведомление об обновлении ссылки.
@@ -40,6 +42,7 @@ public class UpdatesController {
                 text += "\n" + update.getUrl();
             }
             messageSender.send(chatId, text);
+            metrics.incrementSentNotification();
         }
         return ResponseEntity.ok().build();
     }

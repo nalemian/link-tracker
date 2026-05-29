@@ -18,6 +18,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class IpRateLimiter extends OncePerRequestFilter {
     private static final Duration NO_WAIT = Duration.ZERO;
+    private static final String METRICS_PATH = "/metrics";
+    private static final String HEALTH_PATH = "/health";
+    private static final String INFO_PATH = "/info";
 
     private final RateLimiterConfig rateLimiterConfig;
     private final ConcurrentMap<String, RateLimiter> rateLimiters = new ConcurrentHashMap<>();
@@ -41,6 +44,12 @@ public class IpRateLimiter extends OncePerRequestFilter {
             return;
         }
         filterChain.doFilter(request, response);
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.equals(METRICS_PATH) || path.equals(HEALTH_PATH) || path.equals(INFO_PATH);
     }
 
     private String clientIp(HttpServletRequest request) {

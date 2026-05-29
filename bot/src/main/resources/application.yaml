@@ -61,3 +61,35 @@ app:
     rate-limit:
       limit-for-period: 60
       limit-refresh-period: 1m
+
+management:
+  server:
+    port: 8011
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health,info,prometheus
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    prometheus:
+      access: unrestricted
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+        pushgateway:
+          enabled: ${PROMETHEUS_PUSHGATEWAY_ENABLED:false}
+          address: ${PROMETHEUS_PUSHGATEWAY_ADDRESS:localhost:9091}
+          job: ${spring.application.name}
+          push-rate: 15s

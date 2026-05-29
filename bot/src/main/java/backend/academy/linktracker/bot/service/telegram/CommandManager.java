@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.service.telegram;
 
+import backend.academy.linktracker.bot.metrics.BotMetrics;
 import backend.academy.linktracker.bot.service.MessageSender;
 import backend.academy.linktracker.bot.service.command.Command;
 import backend.academy.linktracker.bot.service.command.HelpCommand;
@@ -28,6 +29,7 @@ public class CommandManager {
     private final Command unknownCommand;
     private final TrackDialogService trackDialogService;
     private final MessageSender messageSender;
+    private final BotMetrics metrics;
 
     /**
      * Создаёт диспетчер команд, регистрирует команды в меню Telegram и запускает обработку обновлений.
@@ -38,10 +40,12 @@ public class CommandManager {
             List<Command> commandList,
             TelegramBot bot,
             TrackDialogService trackDialogService,
-            MessageSender messageSender) {
+            MessageSender messageSender,
+            BotMetrics metrics) {
         this.commands = commandList.stream().collect(Collectors.toMap(Command::name, Function.identity()));
         this.trackDialogService = trackDialogService;
         this.messageSender = messageSender;
+        this.metrics = metrics;
         this.unknownCommand = commands.get("unknown");
 
         HelpCommand helpCommand = (HelpCommand) commands.get("/help");
@@ -93,6 +97,7 @@ public class CommandManager {
         }
         String text = update.message().text();
         Long chatId = update.message().chat().id();
+        metrics.incrementTelegramRequest();
 
         try {
             if (text.startsWith("/")) {
@@ -116,7 +121,8 @@ public class CommandManager {
                         .addKeyValue("chat_id", chatId)
                         .log("Found command");
 
-                command.handle(chatId, args);
+                metrics.incrementCommandRequest(command.name(), "command");
+                metrics.recordCommandDuration("telegram_command", command.name(), () -> command.handle(chatId, args));
                 return;
             }
 
@@ -126,10 +132,12 @@ public class CommandManager {
                         .addKeyValue("text", text)
                         .log("Handling dialog non-command message");
 
+                metrics.incrementCommandRequest("dialog_message", "dialog");
                 trackDialogService.handleMessage(chatId, text);
                 return;
             }
 
+            metrics.incrementCommandRequest(unknownCommand.name(), "message");
             unknownCommand.handle(chatId, new String[0]);
         } catch (Exception e) {
             log.atError()

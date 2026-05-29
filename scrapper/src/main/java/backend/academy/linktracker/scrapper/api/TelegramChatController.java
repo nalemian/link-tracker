@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.api;
 
+import backend.academy.linktracker.scrapper.metrics.ScrapperMetrics;
 import backend.academy.linktracker.scrapper.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TelegramChatController {
 
     private final ChatService chatService;
+    private final ScrapperMetrics metrics;
 
     @PostMapping("/{id}")
     public ResponseEntity<Void> registerChat(@PathVariable("id") Long id) {
+        metrics.incrementApiRequest("bot");
         log.atInfo().addKeyValue("chat_id", id).log("Received request to register a new chat");
         chatService.registerChat(id);
         return ResponseEntity.ok().build();
@@ -30,6 +33,7 @@ public class TelegramChatController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteChat(@PathVariable("id") Long id) {
+        metrics.incrementApiRequest("bot");
         log.atInfo().addKeyValue("chat_id", id).log("Received request to delete a chat");
         chatService.deleteChat(id);
         return ResponseEntity.ok().build();

@@ -45,8 +45,12 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka1:19092,kafka2:19093,kafka3:19094
       APP_CLIENTS_SCRAPPER_BASE_URL: http://scrapper:8081
       APP_KAFKA_TOPIC: link.processed-updates
+      MANAGEMENT_SERVER_PORT: 8011
+      PROMETHEUS_PUSHGATEWAY_ENABLED: "true"
+      PROMETHEUS_PUSHGATEWAY_ADDRESS: pushgateway:9091
     ports:
       - "8080:8080"
+      - "8011:8011"
     networks:
       - backend
 
@@ -90,8 +94,56 @@ services:
       APP_VALKEY_CACHE_ENABLED: ${APP_VALKEY_CACHE_ENABLED:-true}
       APP_VALKEY_CACHE_TTL: 10m
       APP_VALKEY_CACHE_CLIENT_SIDE_ENABLED: ${APP_VALKEY_CACHE_CLIENT_SIDE_ENABLED:-true}
+      SPRING_TASK_SCHEDULING_ENABLED: "true"
+      PROMETHEUS_PUSHGATEWAY_ENABLED: "true"
+      PROMETHEUS_PUSHGATEWAY_ADDRESS: pushgateway:9091
     ports:
       - "8081:8081"
+    networks:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    depends_on:
+      - bot
+      - scrapper
+      - pushgateway
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - backend
+
+  pushgateway:
+    image: prom/pushgateway:v1.11.1
+    container_name: pushgateway
+    ports:
+      - "9091:9091"
+    networks:
+      - backend
+
+  grafana:
+    image: grafana/grafana-oss:11.4.0
+    container_name: grafana
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/exported:/var/lib/grafana/dashboards:ro
     networks:
       - backend
 
@@ -243,6 +295,8 @@ networks:
 
 volumes:
   postgres_data:
+  prometheus_data:
+  grafana_data:
   valkey-cluster_data-0:
     driver: local
   valkey-cluster_data-1:

@@ -33,8 +33,30 @@ class IpRateLimiterTest {
         assertThat(secondResponse.getStatus()).isEqualTo(429);
     }
 
+    @Test
+    void skipsActuatorMetricsEndpoint() throws Exception {
+        IpRateLimiter filter = new IpRateLimiter(new ReliabilityProperties(
+                new ReliabilityProperties.Http(Duration.ofMillis(100)),
+                new ReliabilityProperties.Retry(
+                        1, Duration.ZERO, BackoffStrategy.CONSTANT, 2.0, Set.of(HttpStatus.INTERNAL_SERVER_ERROR)),
+                new ReliabilityProperties.CircuitBreaker(2, 2, 50, 2, Duration.ofMillis(100)),
+                new ReliabilityProperties.RateLimit(1, Duration.ofSeconds(1))));
+        MockHttpServletRequest firstRequest = request("/metrics");
+        MockHttpServletResponse firstResponse = new MockHttpServletResponse();
+        filter.doFilter(firstRequest, firstResponse, new MockFilterChain());
+        MockHttpServletRequest secondRequest = request("/metrics");
+        MockHttpServletResponse secondResponse = new MockHttpServletResponse();
+        filter.doFilter(secondRequest, secondResponse, new MockFilterChain());
+        assertThat(firstResponse.getStatus()).isEqualTo(200);
+        assertThat(secondResponse.getStatus()).isEqualTo(200);
+    }
+
     private MockHttpServletRequest request() {
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/list");
+        return request("/list");
+    }
+
+    private MockHttpServletRequest request(String path) {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
         request.setRemoteAddr("192.0.2.1");
         return request;
     }

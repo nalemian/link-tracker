@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.api.dto.AddLinkRequest;
 import backend.academy.linktracker.scrapper.api.dto.LinkResponse;
 import backend.academy.linktracker.scrapper.api.dto.ListLinksResponse;
 import backend.academy.linktracker.scrapper.api.dto.RemoveLinkRequest;
+import backend.academy.linktracker.scrapper.metrics.ScrapperMetrics;
 import backend.academy.linktracker.scrapper.service.LinkResponseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +28,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class LinkController {
 
     private final LinkResponseService linkResponseService;
+    private final ScrapperMetrics metrics;
 
     @GetMapping
     public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
+        metrics.incrementApiRequest("bot");
         log.atInfo().addKeyValue("chat_id", chatId).log("Received get links request");
         return ResponseEntity.ok(linkResponseService.getLinks(chatId));
     }
@@ -37,6 +40,7 @@ public class LinkController {
     @PostMapping
     public ResponseEntity<LinkResponse> addLink(
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody AddLinkRequest request) {
+        metrics.incrementApiRequest("bot");
         log.atInfo()
                 .addKeyValue("chat_id", chatId)
                 .addKeyValue("link", request.getLink())
@@ -48,6 +52,7 @@ public class LinkController {
     @DeleteMapping
     public ResponseEntity<LinkResponse> removeLink(
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody RemoveLinkRequest request) {
+        metrics.incrementApiRequest("bot");
         log.atInfo()
                 .addKeyValue("chat_id", chatId)
                 .addKeyValue("link", request.getLink())
