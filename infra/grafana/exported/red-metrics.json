@@ -80,7 +80,7 @@
                             }
                         ]
                     },
-                    "unit": "bytes"
+                    "unit": "suffix: MB"
                 },
                 "overrides": []
             },
@@ -107,7 +107,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "sum by (area) (jvm_memory_used_bytes{application=~\"$application\", instance!=\"\"})",
+                    "expr": "sum by (area) (jvm_memory_used_bytes{application=~\"$application\", instance!=\"\"}) / 1000 / 1000",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"

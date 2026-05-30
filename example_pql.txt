@@ -16,7 +16,7 @@ HTTP p99 latency:
 histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=~"$application", instance!=""}[5m])))
 
 JVM memory usage by memory area:
-sum by (area) (jvm_memory_used_bytes{application=~"$application", instance!=""})
+sum by (area) (jvm_memory_used_bytes{application=~"$application", instance!=""}) / 1000 / 1000
 
 # Business metrics dashboard
 
@@ -56,4 +56,4 @@ sum by (source) (rate(api_requests_total{application=~"$app_type", instance!=""}
 # Grafana RAM alert query
 
 Application heap RAM usage:
-sum(jvm_memory_used_bytes{area="heap", instance!=""}) by (application)
+sum by (application) (jvm_memory_used_bytes{area="heap", instance!=""})

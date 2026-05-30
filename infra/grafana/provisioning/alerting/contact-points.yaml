@@ -1,0 +1,10 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: local-webhook
+    receivers:
+      - uid: local-webhook
+        type: webhook
+        settings:
+          url: http://grafana:3000
+        disableResolveMessage: false
