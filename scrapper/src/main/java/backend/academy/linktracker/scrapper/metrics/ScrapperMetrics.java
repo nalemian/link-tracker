@@ -83,7 +83,6 @@ public class ScrapperMetrics {
                 .tag("scope", scope)
                 .tag("scope_type", scopeType)
                 .serviceLevelObjectives(DURATION_BUCKETS_MS)
-                .publishPercentileHistogram()
                 .register(meterRegistry);
     }
 

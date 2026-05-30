@@ -4,7 +4,7 @@ HTTP request rate by method and status:
 sum by (method, status) (rate(http_server_requests_seconds_count{application=~"$application", instance!=""}[1m]))
 
 HTTP 4xx/5xx error rate:
-sum by (status) (rate(http_server_requests_seconds_count{application=~"$application", status=~"4..|5..", instance!=""}[1m]))
+sum by (status) (rate(http_server_requests_seconds_count{application=~"$application", status=~"4..|5..", instance!=""}[1m])) or vector(0)
 
 HTTP p50 latency:
 histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=~"$application", instance!=""}[5m])))
@@ -27,22 +27,22 @@ Active tracked links by source domain:
 max by (tracked_source) (links_on_track{application=~"$app_type", instance!=""})
 
 Scrapper scrape operation p50 by source:
-histogram_quantile(0.50, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}[5m])))
+histogram_quantile(0.50, sum by (le, scope_type) (request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}))
 
 Scrapper scrape operation p95 by source:
-histogram_quantile(0.95, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}[5m])))
+histogram_quantile(0.95, sum by (le, scope_type) (request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}))
 
 Scrapper scrape operation p99 by source:
-histogram_quantile(0.99, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}[5m])))
+histogram_quantile(0.99, sum by (le, scope_type) (request_duration_ms_bucket{application=~"$app_type", scope="external_source", instance!=""}))
 
 Bot command operation p50:
-histogram_quantile(0.50, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~"$app_type", instance!=""}[5m])))
+histogram_quantile(0.50, sum by (le, scope_type) (command_duration_ms_bucket{application=~"$app_type", instance!=""}))
 
 Bot command operation p95:
-histogram_quantile(0.95, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~"$app_type", instance!=""}[5m])))
+histogram_quantile(0.95, sum by (le, scope_type) (command_duration_ms_bucket{application=~"$app_type", instance!=""}))
 
 Bot command operation p99:
-histogram_quantile(0.99, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~"$app_type", instance!=""}[5m])))
+histogram_quantile(0.99, sum by (le, scope_type) (command_duration_ms_bucket{application=~"$app_type", instance!=""}))
 
 Telegram bot requests by command:
 sum by (command, request_type) (command_requests_total{application=~"$app_type", instance!=""})

@@ -56,7 +56,14 @@ public class CommandManager {
                 .map(cmd -> new BotCommand(cmd.name(), cmd.description()))
                 .toArray(BotCommand[]::new);
 
-        bot.execute(new SetMyCommands(botCommands));
+        try {
+            bot.execute(new SetMyCommands(botCommands));
+        } catch (RuntimeException e) {
+            log.atWarn()
+                    .addKeyValue("exception", e.getClass().getSimpleName())
+                    .addKeyValue("message", e.getMessage())
+                    .log("Failed to register Telegram command menu");
+        }
 
         log.info("Initializing UpdatesListener");
         bot.setUpdatesListener(updates -> {

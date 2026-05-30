@@ -293,7 +293,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.99, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.99, sum by (le, scope_type) (command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -387,7 +387,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.95, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.95, sum by (le, scope_type) (command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -481,7 +481,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.50, sum by (le, scope_type) (rate(command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.50, sum by (le, scope_type) (command_duration_ms_bucket{application=~\"$app_type\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -574,7 +574,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.99, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.99, sum by (le, scope_type) (request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -668,7 +668,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.95, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.95, sum by (le, scope_type) (request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -762,7 +762,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "histogram_quantile(0.50, sum by (le, scope_type) (rate(request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}[5m])))",
+                    "expr": "histogram_quantile(0.50, sum by (le, scope_type) (request_duration_ms_bucket{application=~\"$app_type\", scope=\"external_source\", instance!=\"\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
